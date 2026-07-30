@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up - Inventory Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #f3f6f9 0%, #e2e8f0 100%);
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-card h2 {
+            margin-bottom: 8px;
+            color: #1e293b;
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+        }
+        .login-card p {
+            color: #64748b;
+            margin-bottom: 32px;
+            font-size: 0.9rem;
+        }
+        .input-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #475569;
+        }
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrapper i {
+            position: absolute;
+            left: 12px;
+            color: #94a3b8;
+            width: 18px;
+            height: 18px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 12px 12px 40px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .input-group input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 16px;
+        }
+        .btn-login:hover {
+            background: #2563eb;
+        }
+        .brand-icon-login {
+            color: #3b82f6;
+            width: 48px;
+            height: 48px;
+            margin-bottom: 16px;
+        }
+        .error-message, .success-message {
+            font-size: 0.85rem;
+            margin-top: 16px;
+            display: none;
+        }
+        .error-message { color: #ef4444; }
+        .success-message { color: #10b981; }
+        
+        .toggle-link {
+            display: block;
+            margin-top: 20px;
+            font-size: 0.85rem;
+            color: #3b82f6;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .toggle-link:hover { text-decoration: underline; }
+
+        #signupForm { display: none; }
+
+        .login-tabs {
+            display: flex;
+            margin-bottom: 24px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 8px;
+            padding: 4px;
+        }
+        .login-tab {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            background: transparent;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #64748b;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .login-tab.active {
+            background: white;
+            color: #3b82f6;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+    </style>
+    <!-- Translation Script -->
+    <script src="lang.js"></script>
+</head>
+<body>
+
+    <div class="login-card">
+        <i data-lucide="package" class="brand-icon-login"></i>
+        <h2 id="formTitle">Welcome Back</h2>
+        <p id="formSubtitle">ប្រព័ន្ធគ្រប់គ្រងស្តុកទំនិញ</p>
+
+        <div class="login-tabs" id="loginTabsGroup">
+            <button class="login-tab active" onclick="setLoginRole('user')">User Login</button>
+            <button class="login-tab" onclick="setLoginRole('admin')">Admin Login</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="loginForm">
+            <div class="input-group">
+                <label data-i18n="username">Username</label>
+                <div class="input-wrapper">
+                    <i data-lucide="user"></i>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+            </div>
+            <div class="input-group">
+                <label data-i18n="password">Password</label>
+                <div class="input-wrapper">
+                    <i data-lucide="lock"></i>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+            </div>
+            <div class="error-message" id="errorMsg">Invalid username or password!</div>
+            
+            <div style="text-align: right; margin-top: 8px;">
+                <a href="#" onclick="alert('សូមទាក់ទងទៅកាន់ Admin ផ្ទាល់ដើម្បីស្នើសុំប្តូរលេខសម្ងាត់ (Password) ឬឈ្មោះគណនី (Username) របស់អ្នក។\\n\\n(Please contact the Admin directly to reset your password or username.)');" style="font-size: 0.85rem; color: #64748b; text-decoration: none;">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="btn-login">Login</button>
+            <a href="#" class="toggle-link" onclick="toggleForms()">Don't have an account? Sign Up</a>
+        </form>
+
+        <!-- Sign Up Form -->
+        <form id="signupForm">
+            <div class="input-group">
+                <label data-i18n="username">Username</label>
+                <div class="input-wrapper">
+                    <i data-lucide="user"></i>
+                    <input type="text" id="regUsername" placeholder="Choose a username" required>
+                </div>
+            </div>
+            <div class="input-group">
+                <label data-i18n="password">Password</label>
+                <div class="input-wrapper">
+                    <i data-lucide="lock"></i>
+                    <input type="password" id="regPassword" placeholder="Create a password" required>
+                </div>
+            </div>
+            <div class="success-message" id="successMsg">Account created successfully! Please login.</div>
+            <div class="error-message" id="regErrorMsg">Username already exists!</div>
+            <button type="submit" class="btn-login">Sign Up</button>
+            <a href="#" class="toggle-link" onclick="toggleForms()">Already have an account? Login</a>
+        </form>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Initialize default users if not exist
+        if (!localStorage.getItem('users')) {
+            const defaultUsers = [
+                { username: 'admin', password: '1234', role: 'admin' },
+                { username: 'user', password: '1234', role: 'user' }
+            ];
+            localStorage.setItem('users', JSON.stringify(defaultUsers));
+        }
+
+        let selectedLoginRole = 'user';
+        
+        function setLoginRole(role) {
+            selectedLoginRole = role;
+            const tabs = document.querySelectorAll('.login-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            if(role === 'admin') {
+                tabs[1].classList.add('active');
+            } else {
+                tabs[0].classList.add('active');
+            }
+        }
+
+        function toggleForms() {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const title = document.getElementById('formTitle');
+            const subtitle = document.getElementById('formSubtitle');
+            const tabsGroup = document.getElementById('loginTabsGroup');
+
+            if (loginForm.style.display === 'none') {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                tabsGroup.style.display = 'flex';
+                title.textContent = 'Welcome Back';
+                subtitle.textContent = 'ប្រព័ន្ធគ្រប់គ្រងស្តុកទំនិញ';
+            } else {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                tabsGroup.style.display = 'none';
+                title.textContent = 'Create Account';
+                subtitle.textContent = 'ចុះឈ្មោះប្រើប្រាស់ប្រព័ន្ធ (អ្នកប្រើប្រាស់ទូទៅ)';
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const un = document.getElementById('username').value;
+            const pw = document.getElementById('password').value;
+            
+            const users = JSON.parse(localStorage.getItem('users'));
+            const user = users.find(u => u.username === un && u.password === pw);
+
+            if (user) {
+                if (user.role !== selectedLoginRole) {
+                    document.getElementById('errorMsg').textContent = `Access Denied: Please use the ${user.role.toUpperCase()} Login tab.`;
+                    document.getElementById('errorMsg').style.display = 'block';
+                    return;
+                }
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                window.location.href = 'index.html';
+            } else {
+                document.getElementById('errorMsg').textContent = 'Invalid username or password!';
+                document.getElementById('errorMsg').style.display = 'block';
+            }
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const un = document.getElementById('regUsername').value;
+            const pw = document.getElementById('regPassword').value;
+            
+            const users = JSON.parse(localStorage.getItem('users'));
+            
+            if (users.find(u => u.username === un)) {
+                document.getElementById('regErrorMsg').style.display = 'block';
+                document.getElementById('successMsg').style.display = 'none';
+                return;
+            }
+
+            users.push({ username: un, password: pw, role: 'user' }); // Default role for self-signup is 'user'
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            document.getElementById('successMsg').style.display = 'block';
+            document.getElementById('regErrorMsg').style.display = 'none';
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>
+
