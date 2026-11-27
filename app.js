@@ -100,4 +100,54 @@ async function loadDashboard() {
 }
 
 loadDashboard();
+loadDashboardQms();
 document.addEventListener("telalube:items-updated", loadDashboard);
+
+async function loadDashboardQms() {
+  try {
+    const audits = await Telalube.api("/qms/audits");
+    if (audits && audits.length > 0) renderDashboardQms(audits[0]);
+    else await runDashboardQmsCheck();
+  } catch (err) {
+    console.warn("QMS load warning:", err.message);
+  }
+}
+
+async function runDashboardQmsCheck() {
+  try {
+    const user = Telalube.getCurrentUser();
+    const audit = await Telalube.api("/qms/audit", {
+      method: "POST",
+      body: JSON.stringify({ actor: user ? user.username : "qms_check" }),
+    });
+    renderDashboardQms(audit);
+    Telalube.showToast("QMS Check Complete", `Score: ${audit.score_pct}% (${audit.passed_checks}/${audit.total_checks} passed)`);
+  } catch (err) {
+    Telalube.showToast("QMS Error", err.message, "x-circle", "#ef4444");
+  }
+}
+
+function renderDashboardQms(audit) {
+  const badge = document.getElementById("dashQmsBadge");
+  const grid = document.getElementById("dashQmsGrid");
+  if (!badge || !grid) return;
+
+  const pct = Number(audit.score_pct || 0);
+  badge.textContent = `${pct.toFixed(0)}% (${audit.passed_checks}/${audit.total_checks})`;
+  badge.style.background = pct === 100 ? "#d1fae5" : "#fee2e2";
+  badge.style.color = pct === 100 ? "#059669" : "#dc2626";
+
+  const details = Array.isArray(audit.details) ? audit.details : [];
+  grid.innerHTML = details
+    .map(
+      (c) => `
+      <label class="qms-check-item ${c.passed ? "passed" : "failed"}" title="${String(c.detail || "").replace(/"/g, "&quot;")}">
+        <input type="checkbox" ${c.passed ? "checked" : ""} onclick="return false;">
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:0.82rem; font-weight:700; color:#0f172a; line-height:1.3;">${c.id}: ${c.name}</div>
+          <div style="font-size:0.75rem; color:${c.passed ? "#047857" : "#b91c1c"}; font-weight:600; margin-top:2px;">${c.passed ? "PASS ✓" : "FAIL ✕"}</div>
+        </div>
+      </label>`
+    )
+    .join("");
+}

@@ -256,7 +256,80 @@ body.dark-mode input, body.dark-mode select {
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
     margin-bottom: 32px;
+}
+
+/* QMS Check Box - Fit Content Styling */
+.qms-check-box {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 18px 20px;
+    width: 100%;
+    box-shadow: var(--shadow-sm);
+}
+
+.qms-check-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.qms-check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    width: 100%;
+}
+
+.qms-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: #f8fafc;
+    min-width: 0;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.qms-check-item.passed {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+}
+
+.qms-check-item.failed {
+    border-color: #fecaca;
+    background: #fef2f2;
+}
+
+.qms-check-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    accent-color: #10b981;
+    cursor: pointer;
+}
+
+.qms-fit-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    white-space: nowrap;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
 }
 
 .page-title {

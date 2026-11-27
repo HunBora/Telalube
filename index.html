@@ -125,7 +125,7 @@
             </div>
 
             <!-- Live Ledger & Low Stock Alerts -->
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap:20px; margin-top:20px;">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap:20px; margin-top:20px;">
                 <div class="glass-panel" style="padding:20px; background:white;">
                     <h3 style="margin-bottom:12px; display:flex; align-items:center; gap:8px;">
                         <i data-lucide="activity" style="width:18px; color:#2563eb;"></i> Recent Factory Stock Ledger
@@ -153,6 +153,24 @@
                     <div id="lowStockList" style="overflow:auto; max-height:280px;"></div>
                 </div>
             </div>
+
+            <!-- Compact Fit-Content QMS Check Box -->
+            <section class="glass-panel qms-check-box" style="margin-top:20px;">
+                <div class="qms-check-header">
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <i data-lucide="shield-check" style="width:20px; height:20px; color:#059669;"></i>
+                        <h3 style="margin:0;">QMS System Check Box (8 Factory Controls)</h3>
+                        <span id="dashQmsBadge" class="qms-fit-pill" style="background:#d1fae5; color:#059669;">Checking...</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <button type="button" onclick="runDashboardQmsCheck()" class="btn-primary" style="width:fit-content; padding:7px 14px; font-size:0.84rem; background:#0f172a; display:inline-flex; align-items:center; gap:6px;">
+                            <i data-lucide="refresh-cw" style="width:14px; height:14px;"></i> Run QMS Check
+                        </button>
+                        <a href="qms.html" class="qms-fit-pill" style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; text-decoration:none; font-size:0.82rem;">Open Full QMS &amp; Org →</a>
+                    </div>
+                </div>
+                <div id="dashQmsGrid" class="qms-check-grid"></div>
+            </section>
         </main>
     </div>
 
