@@ -3,1429 +3,486 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Purchase (PO Receipt Entry) - Inventory System</title>
+    <title>Production & Blending by Formula - Telalube Factory</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .form-group label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .form-group label span.kh {
-            font-family: 'Kantumruy Pro', sans-serif;
-            font-size: 0.8rem;
-            color: var(--color-blue);
-            font-weight: 400;
-        }
-
-        .form-control {
-            padding: 10px 12px;
-            border: 1px solid rgba(0,0,0,0.1);
-            border-radius: 8px;
-            font-size: 0.95rem;
-            background: rgba(255,255,255,0.8);
-            transition: all 0.2s;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--color-blue);
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-        }
-
-        .input-with-icon {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .input-with-icon .btn-icon {
-            background: white;
-            border: 1px solid rgba(0,0,0,0.1);
-            padding: 8px;
-            border-radius: 8px;
-            cursor: pointer;
-            color: var(--text-secondary);
-            transition: 0.2s;
-        }
-        .input-with-icon .btn-icon:hover {
-            background: var(--soft-blue);
-            color: var(--color-blue);
-            border-color: var(--color-blue);
-        }
-
-        /* Nav controls inside input (like the pagination buttons for ENTRY No) */
-        .input-nav-group {
-            display: flex;
-            border: 1px solid rgba(0,0,0,0.1);
-            border-radius: 8px;
-            overflow: hidden;
-            background: white;
-        }
-        
-        .input-nav-group input {
-            border: none;
-            padding: 10px 12px;
-            flex: 1;
-            width: 100%;
-            text-align: center;
-            font-weight: 600;
-            background: transparent;
-        }
-
-        .input-nav-group input:focus {
-            outline: none;
-        }
-
-        .input-nav-group button {
-            background: rgba(0,0,0,0.02);
-            border: none;
-            border-left: 1px solid rgba(0,0,0,0.1);
-            border-right: 1px solid rgba(0,0,0,0.1);
-            padding: 0 12px;
-            cursor: pointer;
-            color: var(--text-secondary);
-        }
-
-        .input-nav-group button:hover {
-            background: var(--soft-blue);
-            color: var(--color-blue);
-        }
-
-        /* Description wide row */
-        .form-group.full-width {
-            grid-column: 1 / -1;
-        }
-
-        /* Data Grid Table */
-        .data-grid-container {
-            width: 100%;
-            overflow-x: auto;
-            background: white;
-            border-radius: 12px;
-            border: 1px solid var(--border-glass);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .data-grid {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        .data-grid th {
-            background: #f8fafc;
-            color: var(--text-secondary);
-            font-weight: 600;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            padding: 12px;
-            text-align: left;
-            border-bottom: 2px solid rgba(0,0,0,0.05);
-            white-space: nowrap;
-        }
-
-        .data-grid td {
-            padding: 0; /* Removing padding so input fills the cell */
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-            border-right: 1px solid rgba(0,0,0,0.05);
-        }
-        
-        .data-grid td:last-child {
-            border-right: none;
-        }
-
-        .data-grid input {
-            width: 100%;
-            border: none;
-            padding: 12px;
-            background: transparent;
-            font-size: 0.95rem;
-            color: var(--text-primary);
-        }
-
-        .data-grid input:focus {
-            outline: none;
-            background: rgba(59, 130, 246, 0.05);
-        }
-        
-        .data-grid .calc-field {
-            background: rgba(0,0,0,0.02);
-            font-weight: 600;
-            cursor: not-allowed;
-        }
-
-        .grid-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 16px;
-        }
-
-        .btn-add-row {
-            background: var(--soft-blue);
-            color: var(--color-blue);
-            border: 1px solid rgba(59, 130, 246, 0.2);
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: 0.2s;
-        }
-
-        .btn-add-row:hover {
-            background: var(--color-blue);
-            color: white;
-        }
-
-        .btn-delete-row {
-            background: transparent;
-            color: var(--text-secondary);
-            border: none;
-            padding: 12px;
-            cursor: pointer;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .btn-delete-row:hover {
-            color: var(--color-red);
-            background: rgba(239, 68, 68, 0.1);
-        }
-        
-        .selected-row td {
-            background-color: #e0f2fe !important;
-        }
-        .data-grid tbody tr {
-            cursor: pointer;
-        }
-        .data-grid tbody tr:hover td {
-            background-color: #f1f5f9;
-        }
-        
-        .header-title-area {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-            padding-bottom: 16px;
-            margin-bottom: 24px;
-        }
-        
-        .header-title-area h2 {
-            font-size: 1.4rem;
-            color: var(--color-blue);
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-    </style>
-    <!-- Translation Script -->
     <script src="lang.js"></script>
+    <script src="telalube-client.js"></script>
+    <script>Telalube.requireAuth();</script>
+    <style>
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+        .form-control { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: white; }
+        .input-nav-group { display: flex; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; background: white; }
+        .input-nav-group input { border: none; padding: 8px; flex: 1; font-weight: 700; }
+        .input-nav-group button { background: #f8fafc; border: none; border-left: 1px solid #e2e8f0; padding: 0 10px; cursor: pointer; }
+        .data-grid-container { width: 100%; overflow-x: auto; background: white; border-radius: 12px; border: 1px solid #cbd5e1; }
+        .data-grid { width: 100%; border-collapse: collapse; }
+        .data-grid th { background: #f8fafc; padding: 10px; font-size: 0.82rem; border-bottom: 2px solid #e2e8f0; }
+        .data-grid td { padding: 6px 8px; border-bottom: 1px solid #f1f5f9; }
+    </style>
 </head>
 <body class="light-mode">
     <div class="app-container">
-        
-        <!-- Top Navigation -->
         <nav class="top-nav">
-            <div class="nav-brand">
-                <i data-lucide="box" class="brand-icon"></i>
-                <span>LUBE<br/>Inventory</span>
-            </div>
-            <div class="nav-items">
-                <button class="nav-btn" onclick="window.location.href='index.html'"><div class="icon-wrapper bg-blue"><i data-lucide="layout-dashboard"></i></div><span data-i18n="dropdown_dashboard">Dashboard</span></button>
-                <button class="nav-btn active"><div class="icon-wrapper bg-green"><i data-lucide="shopping-cart"></i></div><span data-i18n="menu_purchase">Purchase</span></button>
-                <button class="nav-btn" onclick="window.location.href='shipment.html'"><div class="icon-wrapper bg-orange"><i data-lucide="truck"></i></div><span data-i18n="menu_shipment">Shipment</span></button>
-                <button class="nav-btn"><div class="icon-wrapper bg-purple"><i data-lucide="file-text"></i></div><span>CrNote</span></button>
-                <button class="nav-btn"><div class="icon-wrapper bg-indigo"><i data-lucide="arrow-right-left"></i></div><span data-i18n="menu_transfer">Transfer</span></button>
-                <button class="nav-btn"><div class="icon-wrapper bg-red"><i data-lucide="settings"></i></div><span data-i18n="menu_assembly">Assembly</span></button>
-                <button class="nav-btn"><div class="icon-wrapper bg-teal"><i data-lucide="sliders-horizontal"></i></div><span data-i18n="menu_adjustment">Adjustment</span></button>
-                <button class="nav-btn"><div class="icon-wrapper bg-gray"><i data-lucide="bar-chart-2"></i></div><span data-i18n="menu_report">Report</span></button>
-                <button class="nav-btn" id="navSetupBtn"><div class="icon-wrapper bg-gray"><i data-lucide="tool"></i></div><span data-i18n="menu_setup">Setup</span></button>
-            </div>
-            <div class="nav-user" style="position: relative; cursor: pointer;" onclick="document.getElementById('userDropdown').classList.toggle('show')">
+            <div class="nav-brand"><i data-lucide="package" class="brand-icon"></i><span data-i18n="sys_title">Telalube<br/>Factory</span></div>
+            <div class="nav-items"></div>
+            <div class="nav-user" style="position:relative; cursor:pointer;" onclick="document.getElementById('userDropdown').classList.toggle('show')">
                 <img src="" alt="User" class="avatar" id="avatarImg">
                 <div id="userDropdown" class="dropdown-menu">
-                    <div class="dropdown-header">
-                        <strong id="displayUsername">User</strong>
-                        <span id="displayRole" style="display:block; font-size: 0.8rem; color: var(--text-secondary);">Role</span>
-                    </div>
-                    <hr style="border-top: 1px solid var(--border-glass); border-bottom: none; margin: 4px 0;">
-                    <a href="users.html" id="manageUsersBtn" style="display: none;"><i data-lucide="users"></i> Manage Users</a>
-                    <a href="#" id="switchRoleBtn" style="display: none;"><i data-lucide="refresh-cw"></i> Switch to User View</a>
-                    <a href="login.html" id="logoutBtn" style="color: var(--color-red);" onclick="localStorage.removeItem('currentUser');"><i data-lucide="log-out"></i> Logout</a>
+                    <div class="dropdown-header"><strong id="displayUsername">User</strong><span id="displayRole" style="display:block;font-size:0.78rem;">Role</span></div>
+                    <hr style="border-top:1px solid var(--border-glass); border-bottom:none; margin:4px 0;">
+                    <a href="users.html" id="manageUsersBtn" style="display:none;"><i data-lucide="users"></i> Manage Users</a>
+                    <a href="login.html" style="color:var(--color-red);" onclick="localStorage.removeItem('currentUser');"><i data-lucide="log-out"></i> Logout</a>
                 </div>
             </div>
         </nav>
 
-        <!-- Main Content -->
         <main class="dashboard">
-            <div class="glass-panel" style="padding: 32px;">
-                
-                <div class="header-title-area" style="background: #fde047; padding: 12px; border-radius: 8px; margin-bottom: 24px; justify-content: center; text-align: center;">
-                    <h2 style="color: #1e293b; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; width: 100%;"><span data-i18n="menu_assembly">Assemblies</span></h2>
+            <div class="glass-panel" style="padding: 24px; background: white;">
+                <div style="background:#fde047; padding:12px 18px; border-radius:10px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <h2 style="margin:0; color:#1e293b; font-size:1.3rem;">Telalube Production &amp; Blending (Formula / BOM per Supplier Raw)</h2>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" onclick="openBomModal()" style="background:#0f172a; color:white; border:none; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer;">Edit / Create Formula (BOM)</button>
+                        <button type="button" onclick="openAsmHistory()" style="background:white; color:#0f172a; border:1px solid #94a3b8; border-radius:8px; padding:8px 14px; font-weight:600; cursor:pointer;">Batch History</button>
+                    </div>
                 </div>
 
-                <!-- Form Header -->
-                <div class="form-grid" style="grid-template-columns: 100%;">
-                    
-                    <div style="display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: center; margin-bottom: 8px;">
-                        <label style="font-weight: 600;">ENTRY No</label>
-                        <div class="input-nav-group" style="width: 380px;">
-                            <button title="First" onclick="navigateEntry('first')"><i data-lucide="chevrons-left"></i></button>
-                            <button title="Previous" onclick="navigateEntry('prev')"><i data-lucide="chevron-left"></i></button>
-                            <input type="text" placeholder="*** NEW ***" id="entryNoInput" style="color: var(--color-blue); text-align: center; padding: 6px; flex: 1;" readonly>
-                            <button title="Next" onclick="navigateEntry('next')"><i data-lucide="chevron-right"></i></button>
-                            <button title="Last" onclick="navigateEntry('last')"><i data-lucide="chevrons-right"></i></button>
-                            <button title="Add New" onclick="navigateEntry('new')"><i data-lucide="plus"></i></button>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>ENTRY No.</label>
+                        <div class="input-nav-group">
+                            <button type="button" onclick="navAsm('first')"><i data-lucide="chevrons-left" style="width:14px;"></i></button>
+                            <button type="button" onclick="navAsm('prev')"><i data-lucide="chevron-left" style="width:14px;"></i></button>
+                            <input type="text" id="entryNoInput" placeholder="*** NEW ***">
+                            <button type="button" onclick="navAsm('next')"><i data-lucide="chevron-right" style="width:14px;"></i></button>
+                            <button type="button" onclick="navAsm('last')"><i data-lucide="chevrons-right" style="width:14px;"></i></button>
+                            <button type="button" onclick="navAsm('new')"><i data-lucide="plus" style="width:14px;"></i></button>
                         </div>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: center; margin-bottom: 8px;">
-                        <label style="font-weight: 600;">REFERENCE</label>
-                        <input type="text" class="form-control" style="width: 100%;">
+                    <div class="form-group">
+                        <label>Entry Date</label>
+                        <input type="date" id="entryDateInput" class="form-control">
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: center; margin-bottom: 8px;">
-                        <label style="font-weight: 600;">Description</label>
-                        <input type="text" class="form-control" style="width: 100%;">
+                    <div class="form-group">
+                        <label>Master Output Code (WIP or LUBE)</label>
+                        <select id="masterItemSelect" class="form-control" onchange="filterBomsByMaster()"></select>
                     </div>
 
-                    <div style="display: flex; gap: 24px; align-items: center; margin-bottom: 8px;">
-                        <div style="display: flex; gap: 12px; align-items: center; width: 280px;">
-                            <label style="font-weight: 600; width: 128px;">Entry Date</label>
-                            <input type="date" class="form-control" style="flex: 1;" value="2026-06-29">
-                        </div>
-                        <div style="display: flex; gap: 12px; align-items: center;">
-                            <label style="font-weight: 600;">YEAR/PERIOD</label>
-                            <input type="month" class="form-control" style="width: 130px;">
-                        </div>
+                    <div class="form-group">
+                        <label>Formula / BOM (by Supplier Raw)</label>
+                        <select id="bomSelect" class="form-control" onchange="applySelectedBom()"></select>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: center; margin-bottom: 8px;">
-                        <label style="font-weight: 600;">Master Item Number</label>
-                        <div style="display: flex; gap: 8px;">
-                            <select class="form-control" style="width: 120px;"></select>
-                            <input type="text" class="form-control" style="flex: 1; background: #e2e8f0;" readonly>
-                        </div>
+                    <div class="form-group">
+                        <label>Supplier Raw Source</label>
+                        <select id="supplierSelect" class="form-control"></select>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: center; margin-bottom: 8px;">
-                        <label style="font-weight: 600;">BOM Number</label>
-                        <div style="display: flex; gap: 8px; align-items: center;">
-                            <select class="form-control" style="width: 120px;"></select>
-                            <button class="btn-icon" style="background: #fef08a; padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 4px;" onclick="document.getElementById('bomModal').style.display='flex'"><i data-lucide="edit" style="width:16px; height:16px;"></i></button>
-                        </div>
+                    <div class="form-group">
+                        <label>Output Warehouse</label>
+                        <select id="locationSelect" class="form-control"></select>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 140px 1fr; gap: 12px; align-items: center; margin-bottom: 8px;">
-                        <label style="font-weight: 600;">Location</label>
-                        <div style="display: flex; gap: 8px;">
-                            <select class="form-control" style="width: 120px;"></select>
-                            <input type="text" class="form-control" style="flex: 1; background: #e2e8f0;" readonly>
+                    <div class="form-group">
+                        <label>Build Quantity</label>
+                        <input type="number" step="0.01" id="buildQtyInput" value="100" class="form-control" oninput="recalcExplosion()">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Conversion / Output Qty</label>
+                        <div style="display:flex; gap:6px;">
+                            <input type="number" step="0.01" id="conversionInput" value="1" class="form-control" style="width:80px;" oninput="recalcOutput()">
+                            <input type="number" step="0.01" id="outputQtyInput" value="100" class="form-control" style="flex:1; font-weight:700; background:#f8fafc;">
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 24px; align-items: center; margin-bottom: 8px;">
-                        <div style="display: flex; gap: 12px; align-items: center; flex: 1;">
-                            <label style="font-weight: 600; width: 128px;">Build Quantity</label>
-                            <input type="text" class="form-control" style="flex: 1;">
-                        </div>
-                        <div style="display: flex; gap: 12px; align-items: center; flex: 1;">
-                            <label style="font-weight: 600; width: 100px; text-align: right;">Conversion</label>
-                            <input type="text" class="form-control" style="flex: 1;">
-                        </div>
+                    <div class="form-group">
+                        <label>QA Batch Decision</label>
+                        <select id="asmStatusSelect" class="form-control">
+                            <option value="QA_PASSED">QA Passed - Release to Output Stock</option>
+                            <option value="PENDING_QA">Hold - Pending QA Lab Test</option>
+                            <option value="QA_NC">QA Failed - Send to NC Quarantine</option>
+                        </select>
                     </div>
 
-                    <div style="display: flex; gap: 24px; align-items: center; margin-bottom: 8px;">
-                        <div style="display: flex; gap: 12px; align-items: center; flex: 1;">
-                            <label style="font-weight: 600; width: 128px;">Quantity</label>
-                            <input type="text" class="form-control" style="flex: 1;">
-                        </div>
-                        <div style="display: flex; gap: 12px; align-items: center; flex: 1;">
-                            <input type="text" class="form-control" style="width: 120px; background: #e2e8f0;" readonly>
-                        </div>
+                    <div class="form-group" style="grid-column:span 2;">
+                        <label>Reference / Blending Notes</label>
+                        <input type="text" id="asmDescInput" class="form-control" placeholder="Blending batch notes...">
                     </div>
-
                 </div>
 
-                <!-- Data Grid -->
-                <div class="data-grid-container" style="margin-top: 16px; height: 300px; border: 1px solid #94a3b8; overflow: auto; background: white;">
-                    <table class="data-grid" id="itemsTable" style="width: 100%; border-collapse: collapse;">
+                <div class="data-grid-container">
+                    <table class="data-grid">
                         <thead>
                             <tr>
-                                <th style="border: 1px solid #cbd5e1; width: 20%; padding: 4px; font-weight: 600; font-size: 0.9rem;">Component</th>
-                                <th style="border: 1px solid #cbd5e1; width: 40%; padding: 4px; font-weight: 600; font-size: 0.9rem;">Description</th>
-                                <th style="border: 1px solid #cbd5e1; width: 10%; padding: 4px; font-weight: 600; font-size: 0.9rem;">Unit</th>
-                                <th style="border: 1px solid #cbd5e1; width: 15%; padding: 4px; font-weight: 600; font-size: 0.9rem; text-align: right;">Qty</th>
-                                <th style="border: 1px solid #cbd5e1; width: 15%; padding: 4px; font-weight: 600; font-size: 0.9rem; text-align: right;">Wastage</th>
+                                <th style="width:18%;">Component (RAW/WIP/PAC/CTN)</th>
+                                <th style="width:36%;">Description</th>
+                                <th style="width:10%;">Unit</th>
+                                <th style="width:12%; text-align:right;">Factory Stock</th>
+                                <th style="width:12%; text-align:right;">Qty Used</th>
+                                <th style="width:12%; text-align:right;">Wastage</th>
                             </tr>
-                            <tr id="inputRow" style="background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1;">
-                                <td style="border: 1px solid #cbd5e1; padding: 4px;">
-                                    <div class="input-with-icon" style="border: 1px solid rgba(0,0,0,0.1); border-radius: 4px; padding: 2px; background: white;">
-                                        <input type="text" id="in_asm_comp" style="width: 100%; border: none; background: transparent; padding: 4px; outline: none; font-size: 0.85rem;" placeholder="Component">
-                                        <i data-lucide="search" style="width:14px; height:14px; cursor:pointer;" onclick="document.getElementById('searchComponentModal').style.display='flex'"></i>
+                            <tr id="inputRow" style="background:#f1f5f9;">
+                                <td>
+                                    <div style="display:flex; align-items:center; border:1px solid #cbd5e1; border-radius:4px; background:white; padding:2px 4px;">
+                                        <input type="text" id="in_asm_comp" placeholder="Code" style="width:100%; border:none; outline:none; font-size:0.84rem;">
+                                        <i data-lucide="search" style="width:14px; cursor:pointer;" onclick="Telalube.openItemPicker((it)=>{document.getElementById('in_asm_comp').value=it.code; document.getElementById('in_asm_desc').value=it.description; document.getElementById('in_asm_unit').value=it.stock_unit; document.getElementById('in_asm_qty').focus();}, 'RAW')"></i>
                                     </div>
                                 </td>
-                                <td style="border: 1px solid #cbd5e1; padding: 4px;">
-                                    <input type="text" id="in_asm_desc" style="width: 100%; border:1px solid rgba(0,0,0,0.1); border-radius:4px; background: white; padding: 4px; outline: none; font-size: 0.85rem;" placeholder="Description">
-                                </td>
-                                <td style="border: 1px solid #cbd5e1; padding: 4px;">
-                                    <input type="text" id="in_asm_unit" style="width: 100%; border:1px solid rgba(0,0,0,0.1); border-radius:4px; background: white; padding: 4px; outline: none; font-size: 0.85rem;" placeholder="Unit">
-                                </td>
-                                <td style="border: 1px solid #cbd5e1; padding: 4px;">
-                                    <input type="number" step="0.01" id="in_asm_qty" style="width: 100%; border:1px solid rgba(0,0,0,0.1); border-radius:4px; background: white; padding: 4px; text-align: right; outline: none; font-size: 0.85rem;" placeholder="0.00">
-                                </td>
-                                <td style="border: 1px solid #cbd5e1; padding: 4px;">
-                                    <input type="number" step="0.01" id="in_asm_wastage" style="width: 100%; border:1px solid rgba(0,0,0,0.1); border-radius:4px; background: white; padding: 4px; text-align: right; outline: none; font-size: 0.85rem;" placeholder="0.00">
-                                </td>
+                                <td><input type="text" id="in_asm_desc" class="form-control" style="padding:5px; font-size:0.84rem; width:100%;"></td>
+                                <td><input type="text" id="in_asm_unit" class="form-control" style="padding:5px; font-size:0.84rem; width:100%;"></td>
+                                <td style="text-align:right; color:#64748b;">-</td>
+                                <td><input type="number" step="0.01" id="in_asm_qty" class="form-control" style="padding:5px; font-size:0.84rem; width:100%;"></td>
+                                <td><input type="number" step="0.01" id="in_asm_wastage" value="0" class="form-control" style="padding:5px; font-size:0.84rem; width:100%;"></td>
                             </tr>
                         </thead>
-                        <tbody id="itemsBody" style="font-size: 0.9rem; background: #f1f5f9;">
-                            <tr>
-                                <td style="border: 1px solid #e2e8f0; height: 30px; padding: 4px;">NCS-031</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px;">Teldraulic ISO VG 32</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: center;">Litre</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">1,269.00</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">0.00</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #e2e8f0; height: 30px; padding: 4px;">RAW-001</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px;">SN 150</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: center;">Litre</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">7,446.42</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">0.00</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #e2e8f0; height: 30px; padding: 4px;">RAW-002</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px;">SN 500</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: center;">Litre</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">1,290.84</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">0.00</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #e2e8f0; height: 30px; padding: 4px;">RAW-063</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px;">TL 712= TPG 0704</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: center;">Kg</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">0.38</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">0.00</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #e2e8f0; height: 30px; padding: 4px;">RAW-068</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px;">TL 917=TPG 1142</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: center;">Litre</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">12.57</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">0.00</td>
-                            </tr>
-                            <tr>
-                                <td style="border: 1px solid #e2e8f0; height: 30px; padding: 4px;">RAW-092</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px;">TL 922 Hitec 523F</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: center;">Litre</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">46.39</td>
-                                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;">0.00</td>
-                            </tr>
-
-                        </tbody>
+                        <tbody id="itemsBody"></tbody>
                     </table>
                 </div>
-                
-                <div style="color: #ef4444; font-size: 0.85rem; margin-top: 4px; margin-bottom: 8px;">
-                    Double click on this item above to delete it...
-                </div>
 
-                <div class="grid-actions" style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="display: flex; gap: 8px;">
-                        <button class="btn-delete-row" style="background: transparent; color: var(--text-secondary); border-color: rgba(0,0,0,0.1);" onclick="deleteLastRow()">Delete Last</button>
-                        <button class="btn-outline" style="background: transparent; color: var(--color-blue); border: 1px solid rgba(59, 130, 246, 0.3); padding: 6px 12px; border-radius: 6px;" onclick="editLastRow()">Edit Last</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:12px;">
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" onclick="commitAsmRow()" style="padding:7px 14px; border:1px solid #2563eb; color:#2563eb; background:#eff6ff; border-radius:6px; font-weight:600; cursor:pointer;">+ Add Component</button>
+                        <button type="button" onclick="deleteLastAsmRow()" style="padding:7px 14px; border:1px solid #cbd5e1; background:white; border-radius:6px; cursor:pointer;">Delete Last</button>
                     </div>
-                    
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <span style="font-weight: 600;">Total Raw used:</span>
-                        <input type="text" id="mainTotalRawUsed" value="0.00" style="border: 1px solid #cbd5e1; padding: 6px; width: 100px; text-align: right; font-weight: 600;" readonly>
+                    <div style="display:flex; align-items:center; gap:16px;">
+                        <div><strong>Total Raw/Comp Used:</strong> <span id="mainTotalRawUsed" style="color:#2563eb; font-weight:800;">0.00</span></div>
+                        <button type="button" class="btn-primary" style="padding:10px 28px;" onclick="saveAssembly()"><i data-lucide="play-circle" style="width:16px; vertical-align:middle; margin-right:6px;"></i> Run &amp; Save Production</button>
                     </div>
                 </div>
-
             </div>
         </main>
     </div>
 
-    <!-- Bills of Material Modal -->
-    <div id="bomModal" class="modal-overlay">
-        <div class="modal-content glass-panel" style="max-width: 700px; padding: 0;">
-            <div class="modal-header" style="background: #eab308; padding: 12px 24px; margin: 0; border-radius: 18px 18px 0 0; display: flex; justify-content: space-between; align-items: center;">
-                <h2 style="color: #1e293b; font-size: 1.2rem; text-align: center; flex: 1; margin: 0; font-weight: normal;">Bills of Material</h2>
-                <button class="close-btn" style="color: white; background: #dc2626; padding: 4px; border-radius: 4px; border: 1px solid white;" onclick="document.getElementById('bomModal').style.display='none'"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+    <!-- Formula / BOM Modal -->
+    <div id="bomModal" class="modal-overlay" style="display:none; align-items:center; justify-content:center; z-index:10050;">
+        <div class="modal-content glass-panel" style="width:760px; max-width:95vw; max-height:90vh; padding:0; background:white; display:flex; flex-direction:column; overflow:hidden;">
+            <div class="modal-header" style="background:#eab308; padding:12px 20px; margin:0; display:flex; justify-content:space-between; align-items:center;">
+                <h2 style="margin:0; color:#1e293b; font-size:1.15rem;">Formula / Bill of Material (per Supplier Raw)</h2>
+                <button onclick="document.getElementById('bomModal').style.display='none'" style="background:#dc2626; color:white; border:none; border-radius:6px; padding:4px 8px; cursor:pointer;"><i data-lucide="x" style="width:16px;"></i></button>
             </div>
-            
-            <div style="padding: 16px; background: white; border-radius: 0 0 18px 18px;">
-                <div class="form-grid" style="grid-template-columns: 100%;">
-                    
-                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 4px;">
-                        <label style="width: 140px; font-weight: 600;">Bills of Material</label>
-                        <div class="input-nav-group" style="width: 250px; justify-content: flex-start;">
-                            <button title="First"><i data-lucide="chevrons-left"></i></button>
-                            <button title="Previous"><i data-lucide="chevron-left"></i></button>
-                            <button title="Next"><i data-lucide="chevron-right"></i></button>
-                            <button title="Last"><i data-lucide="chevrons-right"></i></button>
-                            <div class="add-dropdown" style="position: relative; display: flex;" onmouseover="this.querySelector('.add-dropdown-content').style.display='block'" onmouseout="this.querySelector('.add-dropdown-content').style.display='none'">
-                                <button title="Add New"><i data-lucide="plus"></i></button>
-                                <div class="add-dropdown-content" style="display: none; position: absolute; background-color: white; min-width: 200px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); z-index: 1000; top: 100%; right: 0; border-radius: 6px; border: 1px solid #e2e8f0; overflow: hidden;">
-                                    <a href="#" style="color: #1e293b; padding: 10px 16px; text-decoration: none; display: block; font-size: 0.9rem; text-align: left; border-bottom: 1px solid #e2e8f0;" onmouseover="this.style.backgroundColor='#f1f5f9'" onmouseout="this.style.backgroundColor='white'">New Blank BOM</a>
-                                    <a href="#" style="color: #1e293b; padding: 10px 16px; text-decoration: none; display: block; font-size: 0.9rem; text-align: left;" onmouseover="this.style.backgroundColor='#f1f5f9'" onmouseout="this.style.backgroundColor='white'">Duplicate Current BOM</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 4px;">
-                        <label style="width: 140px; font-weight: 600;">Master Item Number</label>
-                        <div style="display: flex; gap: 4px;">
-                            <input type="text" class="form-control" style="width: 100px;">
-                            <button class="btn-icon" style="padding: 4px;"><i data-lucide="chevron-down" style="width:16px; height:16px;"></i></button>
-                        </div>
-                        <input type="text" class="form-control" style="flex: 1; background: #e2e8f0;" readonly>
-                    </div>
-
-                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 4px;">
-                        <label style="width: 140px; font-weight: 600;">BOM Number</label>
-                        <div style="display: flex; gap: 4px;">
-                            <input type="text" class="form-control" style="width: 100px;">
-                            <button class="btn-icon" style="padding: 4px;"><i data-lucide="chevron-down" style="width:16px; height:16px;"></i></button>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 4px;">
-                        <label style="width: 140px; font-weight: 600;">Description</label>
-                        <input type="text" class="form-control" style="flex: 1;">
-                    </div>
-
-                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 4px;">
-                        <label style="width: 140px; font-weight: 600;">Fixed Cost</label>
-                        <input type="text" class="form-control" style="width: 120px;">
-                        <label style="width: 140px; text-align: right; padding-right: 12px; font-weight: 600;">Biuld Quantity</label>
-                        <input type="text" class="form-control" style="width: 120px;">
-                    </div>
-
-                    <div style="display: flex; gap: 12px; align-items: center; margin-bottom: 4px;">
-                        <label style="width: 140px; font-weight: 600;">Variable Cost</label>
-                        <input type="text" class="form-control" style="width: 120px;">
-                        <label style="width: 140px; text-align: right; padding-right: 12px; font-weight: 600;">per Build Quantity Unit</label>
-                        <div style="display: flex; gap: 4px;">
-                            <input type="text" class="form-control" style="width: 80px;">
-                            <button class="btn-icon" style="padding: 4px;"><i data-lucide="chevron-down" style="width:16px; height:16px;"></i></button>
-                        </div>
-                    </div>
-
+            <div style="padding:20px; overflow-y:auto;">
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:14px;">
+                    <div><label style="font-size:0.78rem; font-weight:700;">BOM Code *</label><input id="bom_no" class="form-control" style="width:100%;" placeholder="BOM-LUBE-01"></div>
+                    <div><label style="font-size:0.78rem; font-weight:700;">Master Item *</label><select id="bom_master" class="form-control" style="width:100%;"></select></div>
+                    <div><label style="font-size:0.78rem; font-weight:700;">Supplier Raw</label><select id="bom_supplier" class="form-control" style="width:100%;"></select></div>
+                    <div style="grid-column:span 2;"><label style="font-size:0.78rem; font-weight:700;">Formula Description *</label><input id="bom_desc" class="form-control" style="width:100%;"></div>
+                    <div><label style="font-size:0.78rem; font-weight:700;">Base Build Qty *</label><input id="bom_bqty" type="number" value="1000" class="form-control" style="width:100%;"></div>
                 </div>
-
-                <!-- Data Grid -->
-                <div class="data-grid-container" style="margin-top: 12px; height: 220px; border: 1px solid #94a3b8; overflow: auto; background: white;">
-                    <table class="data-grid" style="width: 100%; border-collapse: collapse;">
-                        <thead>
-                            <tr>
-                                <th style="border: 1px solid #cbd5e1; width: 25%; padding: 4px; font-weight: 600; font-size: 0.9rem;">Component</th>
-                                <th style="border: 1px solid #cbd5e1; width: 45%; padding: 4px; font-weight: 600; font-size: 0.9rem;">Description</th>
-                                <th style="border: 1px solid #cbd5e1; width: 15%; padding: 4px; font-weight: 600; font-size: 0.9rem;">Unit</th>
-                                <th style="border: 1px solid #cbd5e1; width: 15%; padding: 4px; font-weight: 600; font-size: 0.9rem; text-align: right;">Qty</th>
-                            </tr>
-                            <tr id="bomInputRow" style="background-color: #f1f5f9; border-bottom: 2px solid #cbd5e1;">
-                                <td style="border: 1px solid #cbd5e1; padding: 4px;">
-                                    <div class="input-with-icon" style="border: 1px solid rgba(0,0,0,0.1); border-radius: 4px; padding: 2px; background: white;">
-                                        <input type="text" id="in_bom_comp" style="width: 100%; border: none; background: transparent; padding: 4px; outline: none; font-size: 0.85rem;" placeholder="Component">
-                                        <i data-lucide="search" style="width:14px; height:14px; cursor:pointer;" onclick="document.getElementById('searchComponentModal').style.display='flex'"></i>
-                                    </div>
-                                </td>
-                                <td style="border: 1px solid #cbd5e1; padding: 4px;">
-                                    <input type="text" id="in_bom_desc" style="width: 100%; border:1px solid rgba(0,0,0,0.1); border-radius:4px; background: white; padding: 4px; outline: none; font-size: 0.85rem;" placeholder="Description">
-                                </td>
-                                <td style="border: 1px solid #cbd5e1; padding: 4px;">
-                                    <input type="text" id="in_bom_unit" style="width: 100%; border:1px solid rgba(0,0,0,0.1); border-radius:4px; background: white; padding: 4px; outline: none; font-size: 0.85rem;" placeholder="Unit">
-                                </td>
-                                <td style="border: 1px solid #cbd5e1; padding: 4px;">
-                                    <input type="number" step="0.01" id="in_bom_qty" style="width: 100%; border:1px solid rgba(0,0,0,0.1); border-radius:4px; background: white; padding: 4px; text-align: right; outline: none; font-size: 0.85rem;" placeholder="0.00">
-                                </td>
-                            </tr>
-                        </thead>
-                        <tbody id="bomItemsBody" style="font-size: 0.9rem;">
-                        </tbody>
+                <div style="display:flex; gap:8px; margin-bottom:8px;">
+                    <input id="bc_code" placeholder="Component Code" class="form-control" style="width:140px;">
+                    <button type="button" style="padding:6px 10px; border:1px solid #cbd5e1; background:white; border-radius:6px; cursor:pointer;" onclick="Telalube.openItemPicker((it)=>{document.getElementById('bc_code').value=it.code; document.getElementById('bc_desc').value=it.description; document.getElementById('bc_unit').value=it.stock_unit;}, 'RAW')"><i data-lucide="search" style="width:14px;"></i></button>
+                    <input id="bc_desc" placeholder="Description" class="form-control" style="flex:1;">
+                    <input id="bc_unit" placeholder="Unit" value="Litre" class="form-control" style="width:80px;">
+                    <input id="bc_qty" type="number" step="0.01" placeholder="Qty Req" class="form-control" style="width:95px;">
+                    <input id="bc_waste" type="number" step="0.1" placeholder="Waste%" value="0.5" class="form-control" style="width:80px;">
+                    <button type="button" class="btn-primary" style="padding:6px 12px;" onclick="addBomCompRow()">Add</button>
+                </div>
+                <div style="border:1px solid #e2e8f0; border-radius:8px; max-height:190px; overflow:auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+                        <thead style="background:#f8fafc;"><tr><th style="padding:6px;">Component</th><th style="padding:6px;">Description</th><th style="padding:6px;">Unit</th><th style="padding:6px; text-align:right;">Qty Req</th><th style="padding:6px; text-align:right;">Waste%</th><th></th></tr></thead>
+                        <tbody id="bomCompBody"></tbody>
                     </table>
                 </div>
-                
-                <div style="color: #ef4444; font-size: 0.85rem; margin-top: 4px; margin-bottom: 8px;">
-                    Double click on this item above to delete it...
-                </div>
-
-                <div class="grid-actions" style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="display: flex; gap: 8px;">
-                        <button class="btn-delete-row" style="background: transparent; color: var(--text-secondary); border-color: rgba(0,0,0,0.1);" onclick="deleteLastBomRow()">Delete Last</button>
-                        <button class="btn-outline" style="background: transparent; color: var(--color-blue); border: 1px solid rgba(59, 130, 246, 0.3); padding: 6px 12px; border-radius: 6px;" onclick="editLastBomRow()">Edit Last</button>
-                    </div>
-                    
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <span style="font-weight: 600;">Total Raw used:</span>
-                        <input type="text" id="bomTotalRawUsed" value="0.00" style="border: 1px solid #cbd5e1; padding: 6px; width: 100px; text-align: right; font-weight: 600;" readonly>
-                    </div>
+                <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+                    <button type="button" class="btn-primary" style="padding:9px 24px;" onclick="saveBom()">Save Formula (BOM)</button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Vendor Management Modal -->
-    <div id="vendorModal" class="modal-overlay">
-        <div class="modal-content glass-panel" style="max-width: 600px; padding: 0;">
-            <div class="modal-header" style="background: var(--color-blue); padding: 12px 24px; margin: 0; border-radius: 18px 18px 0 0;">
-                <h2 style="color: white; font-size: 1.2rem; text-align: center; flex: 1;">A/P VENDORS</h2>
-                <button class="close-btn" style="color: white; background: var(--color-red); padding: 4px; border-radius: 4px;" onclick="document.getElementById('vendorModal').style.display='none'"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
+    <!-- Batch History Modal -->
+    <div id="asmHistoryModal" class="modal-overlay" style="display:none; align-items:center; justify-content:center; z-index:10050;">
+        <div class="modal-content glass-panel" style="width:820px; max-width:95vw; padding:20px; background:white;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="margin:0;">Production Batch History</h3>
+                <button onclick="document.getElementById('asmHistoryModal').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:6px; padding:4px 8px; cursor:pointer;"><i data-lucide="x" style="width:16px;"></i></button>
             </div>
-            
-            <div style="padding: 24px;">
-                <div class="form-grid" style="grid-template-columns: 100px 1fr; gap: 12px; margin-bottom: 24px;">
-                    
-                    <!-- Vendor Number -->
-                    <label style="display: flex; align-items: center; font-size: 0.85rem; font-weight: 600;">Vendor Number</label>
-                    <div class="input-nav-group" style="width: fit-content;">
-                        <button type="button" title="First"><i data-lucide="chevrons-left" style="width: 14px;"></i></button>
-                        <button type="button" title="Previous"><i data-lucide="chevron-left" style="width: 14px;"></i></button>
-                        <input type="text" style="width: 60px;">
-                        <input type="text" style="width: 60px; border-left: 1px solid rgba(0,0,0,0.1);">
-                        <button type="button" title="Next"><i data-lucide="chevron-right" style="width: 14px;"></i></button>
-                        <button type="button" title="Last"><i data-lucide="chevrons-right" style="width: 14px;"></i></button>
-                        <button type="button" title="Add New"><i data-lucide="asterisk" style="width: 14px;"></i></button>
-                    </div>
-
-                    <!-- Vendor Name -->
-                    <label style="display: flex; align-items: center; font-size: 0.85rem; font-weight: 600;">Vendor Name</label>
-                    <input type="text" class="form-control">
-
-                    <!-- Short Name & Group Code -->
-                    <label style="display: flex; align-items: center; font-size: 0.85rem; font-weight: 600;">Short Name</label>
-                    <div style="display: flex; gap: 16px; align-items: center;">
-                        <input type="text" class="form-control" style="flex: 1;">
-                        <label style="font-size: 0.85rem; font-weight: 600; white-space: nowrap;">Group Code</label>
-                        <select class="form-control" style="width: 100px;">
-                            <option></option>
-                        </select>
-                    </div>
-
-                    <!-- VAT TIN -->
-                    <label style="display: flex; align-items: center; font-size: 0.85rem; font-weight: 600;">VAT TIN</label>
-                    <input type="text" class="form-control" style="width: 200px;">
-
-                    <!-- Address -->
-                    <label style="display: flex; align-items: flex-start; margin-top: 10px; font-size: 0.85rem; font-weight: 600;">Address</label>
-                    <div style="display: flex; flex-direction: column; gap: 8px;">
-                        <input type="text" class="form-control">
-                        <input type="text" class="form-control">
-                        <input type="text" class="form-control">
-                    </div>
-
-                    <!-- Comments -->
-                    <label style="display: flex; align-items: center; font-size: 0.85rem; font-weight: 600;">Comments</label>
-                    <input type="text" class="form-control">
-                </div>
-
-                <!-- Vendor Items Grid -->
-                <div class="data-grid-container" style="max-height: 250px;">
-                    <table class="data-grid">
-                        <thead>
-                            <tr>
-                                <th style="width: 40px;"></th>
-                                <th style="width: 20%;">ItemNo</th>
-                                <th>ITEMDESC</th>
-                                <th style="width: 20%;">UNIT</th>
-                            </tr>
-                        </thead>
-                        <tbody id="vendorItemsBody">
-                            <!-- Rows injected by JS -->
-                        </tbody>
-                    </table>
-                </div>
-                
-                <div class="grid-actions">
-                    <button class="btn-add-row" onclick="addVendorItemRow()"><i data-lucide="plus" style="width:16px; height:16px;"></i> Add</button>
-                    <button class="btn-add-row" style="background: transparent; color: var(--text-secondary); border-color: rgba(0,0,0,0.1);" onclick="deleteLastVendorItemRow()">Delete</button>
-                    <div style="flex: 1;"></div>
-                    <button class="btn-primary" style="padding: 8px 32px;" onclick="document.getElementById('vendorModal').style.display='none'">Save Vendor</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Delete Confirm Modal -->
-    <div id="deleteConfirmModal" class="modal-overlay">
-        <div class="modal-content glass-panel" style="max-width: 400px; padding: 0;">
-            <div class="modal-header" style="background: #ef4444; padding: 12px 24px; margin: 0; border-radius: 18px 18px 0 0;">
-                <h2 style="color: white; font-size: 1.1rem; text-align: center; flex: 1;">Confirm Delete</h2>
-                <button class="close-btn" style="color: white; background: rgba(0,0,0,0.1); padding: 4px; border-radius: 4px;" onclick="closeDeleteConfirmModal()"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
-            </div>
-            <div style="padding: 24px; text-align: center;">
-                <p style="margin-bottom: 24px; font-size: 1rem; color: #334155;">តើអ្នកពិតជាចង់លុបទិន្នន័យនេះមែនទេ?<br><span style="font-size: 0.9rem; color: #64748b;">(Are you sure you want to delete this row?)</span></p>
-                <div style="display: flex; justify-content: center; gap: 12px;">
-                    <button class="btn-outline" style="padding: 8px 24px;" onclick="closeDeleteConfirmModal()">Cancel (បោះបង់)</button>
-                    <button class="btn-primary" style="padding: 8px 24px; background: #ef4444; border-color: #ef4444;" onclick="executeDeleteRow()">Delete (យល់ព្រមលុប)</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Search Vendor Modal -->
-    <!-- Search Component Modal -->
-    <div id="searchComponentModal" class="modal-overlay">
-        <div class="modal-content glass-panel" style="max-width: 600px; padding: 0;">
-            <div class="modal-header" style="background: var(--color-blue); padding: 12px 24px; margin: 0; border-radius: 18px 18px 0 0;">
-                <h2 style="color: white; font-size: 1.2rem; text-align: center; flex: 1;">Search Component</h2>
-                <button class="close-btn" style="color: white; background: var(--color-red); padding: 4px; border-radius: 4px;" onclick="document.getElementById('searchComponentModal').style.display='none'"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
-            </div>
-            
-            <div style="padding: 24px;">
-                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
-                    <div class="input-with-icon" style="flex: 1; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; background: white;">
-                        <i data-lucide="search" style="width:16px; height:16px; margin-left: 12px; color: var(--text-secondary);"></i>
-                        <input type="text" id="componentSearchInput" placeholder="Search by Component No or Description..." style="flex: 1; border: none; padding: 10px; background: transparent; outline: none;" onkeyup="filterComponents()">
-                    </div>
-                </div>
-
-                <div class="data-grid-container" style="max-height: 300px;">
-                    <table class="data-grid">
-                        <thead>
-                            <tr>
-                                <th>Component</th>
-                                <th>Description</th>
-                                <th>Unit</th>
-                                <th style="width: 60px;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="componentListBody">
-                            <tr>
-                                <td>NCS-031</td>
-                                <td>Teldraulic ISO VG 32</td>
-                                <td>Litre</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectComponent('NCS-031', 'Teldraulic ISO VG 32', 'Litre')">Add</button></td>
-                            </tr>
-                            <tr>
-                                <td>RAW-001</td>
-                                <td>SN 150</td>
-                                <td>Litre</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectComponent('RAW-001', 'SN 150', 'Litre')">Add</button></td>
-                            </tr>
-                            <tr>
-                                <td>RAW-002</td>
-                                <td>SN 500</td>
-                                <td>Litre</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectComponent('RAW-002', 'SN 500', 'Litre')">Add</button></td>
-                            </tr>
-                            <tr>
-                                <td>RAW-063</td>
-                                <td>TL 712= TPG 0704</td>
-                                <td>Kg</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectComponent('RAW-063', 'TL 712= TPG 0704', 'Kg')">Add</button></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div id="searchVendorModal" class="modal-overlay">
-        <div class="modal-content glass-panel" style="max-width: 600px; padding: 0;">
-            <div class="modal-header" style="background: var(--color-blue); padding: 12px 24px; margin: 0; border-radius: 18px 18px 0 0;">
-                <h2 style="color: white; font-size: 1.2rem; text-align: center; flex: 1;">Search Vendors</h2>
-                <button class="close-btn" style="color: white; background: var(--color-red); padding: 4px; border-radius: 4px;" onclick="document.getElementById('searchVendorModal').style.display='none'"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
-            </div>
-            
-            <div style="padding: 24px;">
-                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
-                    <div class="input-with-icon" style="flex: 1; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; background: white;">
-                        <i data-lucide="search" style="width:16px; height:16px; margin-left: 12px; color: var(--text-secondary);"></i>
-                        <input type="text" id="vendorSearchInput" placeholder="Search by Vendor No or Name..." style="flex: 1; border: none; padding: 10px; background: transparent; outline: none;" onkeyup="filterVendors()">
-                    </div>
-                </div>
-
-                <div class="data-grid-container" style="max-height: 300px;">
-                    <table class="data-grid">
-                        <thead>
-                            <tr>
-                                <th>Vendor No</th>
-                                <th>Vendor Name</th>
-                                <th>Group</th>
-                                <th style="width: 60px;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="vendorListBody">
-                            <tr>
-                                <td>V001</td>
-                                <td>Tela Petroleum</td>
-                                <td>Local</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectVendor('V001', 'Tela Petroleum')">Select</button></td>
-                            </tr>
-                            <tr>
-                                <td>V002</td>
-                                <td>Sokimex Co., Ltd</td>
-                                <td>Local</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectVendor('V002', 'Sokimex Co., Ltd')">Select</button></td>
-                            </tr>
-                            <tr>
-                                <td>V003</td>
-                                <td>PTT (Cambodia) Limited</td>
-                                <td>Foreign</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectVendor('V003', 'PTT (Cambodia) Limited')">Select</button></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Search Historical Bills Modal -->
-    <div id="searchBillModal" class="modal-overlay">
-        <div class="modal-content glass-panel" style="max-width: 650px; padding: 0;">
-            <div class="modal-header" style="background: var(--color-blue); padding: 12px 24px; margin: 0; border-radius: 18px 18px 0 0;">
-                <h2 style="color: white; font-size: 1.2rem; text-align: center; flex: 1;"><i data-lucide="history" style="display:inline-block; vertical-align:middle; margin-right:8px; width:20px; height:20px;"></i> Historical Bills</h2>
-                <button class="close-btn" style="color: white; background: var(--color-red); padding: 4px; border-radius: 4px;" onclick="document.getElementById('searchBillModal').style.display='none'"><i data-lucide="x" style="width: 16px; height: 16px;"></i></button>
-            </div>
-            
-            <div style="padding: 24px;">
-                <div style="display: flex; gap: 12px; margin-bottom: 16px;">
-                    <div class="input-with-icon" style="flex: 1; border: 1px solid rgba(0,0,0,0.1); border-radius: 8px; background: white;">
-                        <i data-lucide="search" style="width:16px; height:16px; margin-left: 12px; color: var(--text-secondary);"></i>
-                        <input type="text" id="billSearchInput" placeholder="Search by Bill No, Year, or Vendor..." style="flex: 1; border: none; padding: 10px; background: transparent; outline: none;" onkeyup="filterBills()">
-                    </div>
-                </div>
-
-                <div class="data-grid-container" style="max-height: 300px;">
-                    <table class="data-grid">
-                        <thead>
-                            <tr>
-                                <th>Bill No</th>
-                                <th>Bill Date</th>
-                                <th>Vendor</th>
-                                <th>Amount ($)</th>
-                                <th style="width: 60px;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="billListBody">
-                            <tr>
-                                <td>INV-2023-001</td>
-                                <td>15/12/2023</td>
-                                <td>Tela Petroleum</td>
-                                <td>1,250.00</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectBill('INV-2023-001')">Select</button></td>
-                            </tr>
-                            <tr>
-                                <td>INV-2022-842</td>
-                                <td>04/08/2022</td>
-                                <td>Sokimex Co., Ltd</td>
-                                <td>3,400.50</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectBill('INV-2022-842')">Select</button></td>
-                            </tr>
-                            <tr>
-                                <td>INV-2021-105</td>
-                                <td>22/03/2021</td>
-                                <td>PTT (Cambodia) Limited</td>
-                                <td>850.00</td>
-                                <td><button class="btn-primary" style="padding: 6px 12px; font-size: 0.8rem;" onclick="selectBill('INV-2021-105')">Select</button></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <div style="max-height:360px; overflow:auto; border:1px solid #e2e8f0; border-radius:8px;">
+                <table style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+                    <thead style="background:#f8fafc;"><tr><th style="padding:8px;">Entry No</th><th style="padding:8px;">Date</th><th style="padding:8px;">Output Code</th><th style="padding:8px;">BOM</th><th style="padding:8px; text-align:right;">Output Qty</th><th style="padding:8px;">Status</th><th style="padding:8px;">Load</th></tr></thead>
+                    <tbody id="asmHistoryBody"></tbody>
+                </table>
             </div>
         </div>
     </div>
 
     <script>
-        // Check Auth
-        let currentUser;
-        try {
-            currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        } catch(e) {}
-        
-        if (!currentUser) {
-            window.location.href = 'login.html';
-        }
-
-        // Initialize UI with Auth Data
-        document.getElementById('displayUsername').textContent = currentUser.username;
-        document.getElementById('displayRole').textContent = currentUser.role.toUpperCase();
-        document.getElementById('avatarImg').src = `https://ui-avatars.com/api/?name=${currentUser.username}&background=random`;
-
-        const users = JSON.parse(localStorage.getItem('users')) || [];
-        const actualUser = users.find(u => u.username === currentUser.username);
-        const isRealAdmin = actualUser && actualUser.role === 'admin';
-
-        if (currentUser.role === 'admin') {
-            const manageUsersBtn = document.getElementById('manageUsersBtn');
-            if (manageUsersBtn) manageUsersBtn.style.display = 'flex';
-        } else {
-            const setupBtn = document.getElementById('navSetupBtn');
-            if(setupBtn) setupBtn.style.display = 'none';
-        }
-
-        const switchRoleBtn = document.getElementById('switchRoleBtn');
-        if (switchRoleBtn && isRealAdmin) {
-            switchRoleBtn.style.display = 'flex';
-            if (currentUser.role === 'admin') {
-                switchRoleBtn.innerHTML = '<i data-lucide="refresh-cw"></i> Switch to User View';
-            } else {
-                switchRoleBtn.innerHTML = '<i data-lucide="refresh-cw"></i> Switch to Admin View';
-            }
-            switchRoleBtn.addEventListener('click', (e) => {
-                e.preventDefault();
-                const newRole = currentUser.role === 'admin' ? 'user' : 'admin';
-                currentUser.role = newRole;
-                localStorage.setItem('currentUser', JSON.stringify(currentUser));
-                window.location.reload();
-            });
-        }
-
-        function commitRow() {
-            const comp = document.getElementById('in_asm_comp').value;
-            const desc = document.getElementById('in_asm_desc').value;
-            const unit = document.getElementById('in_asm_unit').value;
-            const qty = parseFloat(document.getElementById('in_asm_qty').value) || 0;
-            const wastage = parseFloat(document.getElementById('in_asm_wastage').value) || 0;
-
-            if (!comp) return;
-
-            const tbody = document.getElementById('itemsBody');
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="border: 1px solid #e2e8f0; padding: 4px;">${comp}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px;">${desc}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: center;">${unit}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;" class="row-qty">${qty.toFixed(2)}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;" class="row-wastage">${wastage.toFixed(2)}</td>
-            `;
-
-            tr.addEventListener('dblclick', function(e) {
-                confirmDelete(this);
-            });
-
-            tbody.insertBefore(tr, tbody.lastElementChild);
-            
-            document.getElementById('in_asm_comp').value = '';
-            document.getElementById('in_asm_desc').value = '';
-            document.getElementById('in_asm_unit').value = '';
-            document.getElementById('in_asm_qty').value = '';
-            document.getElementById('in_asm_wastage').value = '';
-            
-            document.getElementById('in_asm_comp').focus();
-            calculateGrandTotal();
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const inputRow = document.getElementById('inputRow');
-            if (inputRow) {
-                inputRow.querySelectorAll('input').forEach(input => {
-                    input.addEventListener('keydown', function(e) {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
-                            commitRow();
-                        }
-                    });
-                });
-            }
-
-            const bomInputRow = document.getElementById('bomInputRow');
-            if (bomInputRow) {
-                bomInputRow.querySelectorAll('input').forEach(input => {
-                    input.addEventListener('keydown', function(e) {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
-                            commitBomRow();
-                        }
-                    });
-                });
-            }
-        });
-
-        function calculateGrandTotal() {
-            let grandTotal = 0;
-            document.querySelectorAll('#itemsBody .row-qty').forEach(td => {
-                const val = parseFloat(td.textContent) || 0;
-                grandTotal += val;
-            });
-            const display = document.getElementById('mainTotalRawUsed');
-            if (display) {
-                display.value = grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-        }
-
-        // Data Grid Logic
-        const tbody = document.getElementById('itemsBody');
-
-        function createRowHTML() {
-            return `
-                <td style="text-align:center;"><button type="button" class="btn-delete-row" onclick="deleteRow(this)" title="Delete"><i data-lucide="trash-2" style="width:16px; height:16px;"></i></button></td>
-                <td><input type="text" placeholder="Item No"></td>
-                <td><input type="text" placeholder="Description"></td>
-                <td><input type="text" placeholder="Unit"></td>
-                <td><input type="number" step="0.01" class="bill-qty" placeholder="0.00"></td>
-                <td><input type="number" step="0.01" class="rc-qty" placeholder="0.00" oninput="calculateRow(this)"></td>
-                <td><input type="number" step="0.01" class="unit-cost" placeholder="0.00" oninput="calculateRow(this)"></td>
-                <td><input type="text" class="calc-field tcost" readonly placeholder="0.00"></td>
-            `;
-        }
-
-        function addRow() {
-            const tr = document.createElement('tr');
-            tr.innerHTML = createRowHTML();
-            // Enter key to add new row
-            tr.querySelectorAll('input').forEach(input => {
-                input.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        const newTr = addRow();
-                        const firstInput = newTr.querySelector('input');
-                        if (firstInput) firstInput.focus();
-                    }
-                });
-            });
-
-            tbody.appendChild(tr);
-            lucide.createIcons();
-            return tr;
-        }
-
-        function deleteRow(btn) { confirmDelete(btn.closest("tr")); }
-        function deleteLastRow() { confirmDeleteLastRow("itemsBody"); }
-
-        function editLastRow() {
-            const tbody = document.getElementById("itemsBody");
-            if (tbody.children.length === 0) return;
-            const lastRow = tbody.lastElementChild;
-            const cells = lastRow.getElementsByTagName("td");
-            
-            document.getElementById('in_asm_comp').value = cells[0].textContent;
-            document.getElementById('in_asm_desc').value = cells[1].textContent;
-            document.getElementById('in_asm_unit').value = cells[2].textContent;
-            document.getElementById('in_asm_qty').value = cells[3].textContent;
-            document.getElementById('in_asm_wastage').value = cells[4].textContent;
-            
-            lastRow.remove();
-            calculateGrandTotal();
-            document.getElementById('in_asm_comp').focus();
-        }
-
-        function commitBomRow() {
-            const comp = document.getElementById('in_bom_comp').value;
-            const desc = document.getElementById('in_bom_desc').value;
-            const unit = document.getElementById('in_bom_unit').value;
-            const qty = parseFloat(document.getElementById('in_bom_qty').value) || 0;
-
-            if (!comp) return;
-
-            const tbody = document.getElementById('bomItemsBody');
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="border: 1px solid #e2e8f0; padding: 4px;">${comp}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px;">${desc}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: center;">${unit}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;" class="row-qty">${qty.toFixed(2)}</td>
-            `;
-            
-            tr.addEventListener('dblclick', function(e) {
-                confirmDelete(this);
-                setTimeout(calculateBomTotalRawUsed, 10);
-            });
-
-            tbody.appendChild(tr);
-            
-            document.getElementById('in_bom_comp').value = '';
-            document.getElementById('in_bom_desc').value = '';
-            document.getElementById('in_bom_unit').value = '';
-            document.getElementById('in_bom_qty').value = '';
-            
-            document.getElementById('in_bom_comp').focus();
-            calculateBomTotalRawUsed();
-        }
-
-        function deleteLastBomRow() {
-            confirmDeleteLastRow("bomItemsBody");
-            setTimeout(calculateBomTotalRawUsed, 100);
-        }
-
-        function editLastBomRow() {
-            const tbody = document.getElementById("bomItemsBody");
-            if (tbody.children.length === 0) return;
-            const lastRow = tbody.lastElementChild;
-            const cells = lastRow.getElementsByTagName("td");
-            
-            document.getElementById('in_bom_comp').value = cells[0].textContent;
-            document.getElementById('in_bom_desc').value = cells[1].textContent;
-            document.getElementById('in_bom_unit').value = cells[2].textContent;
-            document.getElementById('in_bom_qty').value = cells[3].textContent;
-            
-            lastRow.remove();
-            calculateBomTotalRawUsed();
-            document.getElementById('in_bom_comp').focus();
-        }
-
-        function calculateBomTotalRawUsed() {
-            let grandTotal = 0;
-            document.querySelectorAll('#bomItemsBody .row-qty').forEach(td => {
-                const val = parseFloat(td.textContent) || 0;
-                grandTotal += val;
-            });
-            const display = document.getElementById('bomTotalRawUsed');
-            if (display) {
-                display.value = grandTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            }
-        }
-
-        // Vendor Items Grid Logic
-        const vendorTbody = document.getElementById('vendorItemsBody');
-        function createVendorItemRowHTML() {
-            return `
-                <td style="text-align:center;"><button type="button" class="btn-delete-row" onclick="deleteVendorItemRow(this)" title="Delete"><i data-lucide="trash-2" style="width:14px; height:14px;"></i></button></td>
-                <td><input type="text" placeholder="Item No"></td>
-                <td><input type="text" placeholder="Description"></td>
-                <td><input type="text" placeholder="Unit"></td>
-            `;
-        }
-
-        function addVendorItemRow() {
-            const tr = document.createElement('tr');
-            tr.innerHTML = createVendorItemRowHTML();
-            // Enter key to add new row
-            tr.querySelectorAll('input').forEach(input => {
-                input.addEventListener('keydown', function(e) {
-                    if (e.key === 'Enter') {
-                        e.preventDefault();
-                        const newTr = addVendorItemRow();
-                        const firstInput = newTr.querySelector('input');
-                        if (firstInput) firstInput.focus();
-                    }
-                });
-            });
-
-            vendorTbody.appendChild(tr);
-            lucide.createIcons();
-            return tr;
-        }
-
-        function deleteVendorItemRow(btn) {
-            const tr = btn.closest('tr');
-            if (vendorTbody.children.length > 1) {
-                tr.remove();
-            } else {
-                tr.querySelectorAll('input').forEach(input => input.value = '');
-            }
-        }
-        
-        function deleteLastVendorItemRow() {
-            if (vendorTbody.children.length > 1) {
-                vendorTbody.lastElementChild.remove();
-            } else {
-                vendorTbody.lastElementChild.querySelectorAll('input').forEach(input => input.value = '');
-            }
-        }
-
-        function calculateRow(input) {
-            const tr = input.closest('tr');
-            const rcQty = parseFloat(tr.querySelector('.rc-qty').value) || 0;
-            const unitCost = parseFloat(tr.querySelector('.unit-cost').value) || 0;
-            const tcostInput = tr.querySelector('.tcost');
-            
-            const total = rcQty * unitCost;
-            if (total > 0) {
-                tcostInput.value = total.toFixed(2);
-            } else {
-                tcostInput.value = '';
-            }
-        }
-
-        // Search Component Logic
-        let rowToDelete = null;
-
-        function confirmDelete(tr) {
-            rowToDelete = tr;
-            document.getElementById('deleteConfirmModal').style.display = 'flex';
-        }
-
-        function closeDeleteConfirmModal() {
-            rowToDelete = null;
-            document.getElementById('deleteConfirmModal').style.display = 'none';
-        }
-
-        function executeDeleteRow() {
-            if (rowToDelete) {
-                rowToDelete.remove();
-                calculateTotalRawUsed();
-                closeDeleteConfirmModal();
-            }
-        }
-
-        function setupTableInteractions(tbodyId) {
-            const tbody = document.getElementById(tbodyId);
-            if (!tbody) return;
-
-            tbody.addEventListener('click', function(e) {
-                const tr = e.target.closest('tr');
-                if (!tr) return;
-                
-                // Remove selected class from all other rows in this tbody
-                Array.from(tbody.querySelectorAll('tr')).forEach(row => row.classList.remove('selected-row'));
-                
-                // Add selected class to the clicked row
-                tr.classList.add('selected-row');
-            });
-
-            tbody.addEventListener('dblclick', function(e) {
-                const tr = e.target.closest('tr');
-                if (!tr) return;
-                
-                confirmDelete(tr);
-            });
-        }
-
-        function deleteSelectedRow(tbodyId) {
-            const tbody = document.getElementById(tbodyId);
-            if (!tbody) return;
-            
-            const selectedRow = tbody.querySelector('tr.selected-row');
-            if (selectedRow) {
-                confirmDelete(selectedRow);
-            } else {
-                alert("សូមជ្រើសរើសទិន្នន័យណាមួយដើម្បីលុប! (Please select a row to delete first.)");
-            }
-        }
-
-        function calculateTotalRawUsed() {
-            let total = 0;
-            const tbody = document.getElementById('itemsBody');
-            if (tbody) {
-                const rows = tbody.querySelectorAll('tr');
-                rows.forEach(row => {
-                    const tds = row.querySelectorAll('td');
-                    if (tds.length >= 4) {
-                        const qtyText = tds[3].textContent || tds[3].innerText;
-                        const qty = parseFloat(qtyText.replace(/,/g, '')) || 0;
-                        total += qty;
-                    }
-                });
-            }
-            document.getElementById('mainTotalRawUsed').value = total.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-        }
-
-        // Call on load
-        document.addEventListener('DOMContentLoaded', () => {
-            calculateTotalRawUsed();
-            setupTableInteractions('itemsBody');
-            setupTableInteractions('bomItemsBody');
-        });
-
-        function selectComponent(compNo, desc, unit) {
-            const tbody = document.getElementById('itemsBody');
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                <td style="border: 1px solid #e2e8f0; height: 30px; padding: 4px;">${compNo}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px;">${desc}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: center;">${unit}</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;" contenteditable="true" onblur="calculateTotalRawUsed()" onkeyup="calculateTotalRawUsed()">0.00</td>
-                <td style="border: 1px solid #e2e8f0; padding: 4px; text-align: right;" contenteditable="true">0.00</td>
-            `;
-            // Add right above the empty filler rows, or just at the end
-            tbody.insertBefore(tr, tbody.firstElementChild);
-            document.getElementById('searchComponentModal').style.display = 'none';
-            calculateTotalRawUsed();
-        }
-
-        function filterComponents() {
-            const input = document.getElementById("componentSearchInput");
-            const filter = input.value.toUpperCase();
-            const tbody = document.getElementById("componentListBody");
-            const tr = tbody.getElementsByTagName("tr");
-
-            for (let i = 0; i < tr.length; i++) {
-                const tdNo = tr[i].getElementsByTagName("td")[0];
-                const tdDesc = tr[i].getElementsByTagName("td")[1];
-                if (tdNo || tdDesc) {
-                    const txtValueNo = tdNo.textContent || tdNo.innerText;
-                    const txtValueDesc = tdDesc.textContent || tdDesc.innerText;
-                    if (txtValueNo.toUpperCase().indexOf(filter) > -1 || txtValueDesc.toUpperCase().indexOf(filter) > -1) {
-                        tr[i].style.display = "";
-                    } else {
-                        tr[i].style.display = "none";
-                    }
-                }
-            }
-        }
-
-        // Search Vendor Logic
-        function selectVendor(vendorNo, vendorName) {
-            document.getElementById('vendorNoSelect').value = vendorNo;
-            document.getElementById('vendorNameInput').value = vendorName;
-            document.getElementById('searchVendorModal').style.display = 'none';
-        }
-
-        function filterVendors() {
-            const input = document.getElementById("vendorSearchInput");
-            const filter = input.value.toUpperCase();
-            const tbody = document.getElementById("vendorListBody");
-            const tr = tbody.getElementsByTagName("tr");
-
-            for (let i = 0; i < tr.length; i++) {
-                const tdNo = tr[i].getElementsByTagName("td")[0];
-                const tdName = tr[i].getElementsByTagName("td")[1];
-                if (tdNo || tdName) {
-                    const txtValueNo = tdNo.textContent || tdNo.innerText;
-                    const txtValueName = tdName.textContent || tdName.innerText;
-                    if (txtValueNo.toUpperCase().indexOf(filter) > -1 || txtValueName.toUpperCase().indexOf(filter) > -1) {
-                        tr[i].style.display = "";
-                    } else {
-                        tr[i].style.display = "none";
-                    }
-                }
-            }
-        }
-
-        // Search Bill Logic
-        function selectBill(billNo) {
-            document.getElementById('billNoInput').value = billNo;
-            document.getElementById('searchBillModal').style.display = 'none';
-        }
-
-        function filterBills() {
-            const input = document.getElementById("billSearchInput");
-            const filter = input.value.toUpperCase();
-            const tbody = document.getElementById("billListBody");
-            const tr = tbody.getElementsByTagName("tr");
-
-            for (let i = 0; i < tr.length; i++) {
-                const tdNo = tr[i].getElementsByTagName("td")[0];
-                const tdDate = tr[i].getElementsByTagName("td")[1];
-                const tdVendor = tr[i].getElementsByTagName("td")[2];
-                if (tdNo || tdDate || tdVendor) {
-                    const txtNo = tdNo.textContent || tdNo.innerText;
-                    const txtDate = tdDate.textContent || tdDate.innerText;
-                    const txtVendor = tdVendor.textContent || tdVendor.innerText;
-                    if (txtNo.toUpperCase().indexOf(filter) > -1 || 
-                        txtDate.toUpperCase().indexOf(filter) > -1 || 
-                        txtVendor.toUpperCase().indexOf(filter) > -1) {
-                        tr[i].style.display = "";
-                    } else {
-                        tr[i].style.display = "none";
-                    }
-                }
-            }
-        }
-
-
-        // Initialize icons
+        const currentUser = Telalube.getCurrentUser();
+        Telalube.wireSidebarNavigation("assembly.html");
+        Telalube.initUserHeader();
         lucide.createIcons();
-        
-        // Auto-fill today's date in date pickers
-        document.querySelectorAll('input[type="date"]').forEach(input => {
-            input.valueAsDate = new Date();
-        });
-        // Iframe Popup Detection
-        if (window.self !== window.top || window.location.search.includes('popup=1')) {
-            document.querySelector('.top-nav').style.display = 'none';
-            document.querySelector('.dashboard').style.padding = '24px';
-        }
-    </script>
-    <script>
-        // Sidebar Resizer
-        document.addEventListener('DOMContentLoaded', () => {
-            const sidebar = document.querySelector('.top-nav');
-            if (sidebar && !document.querySelector('.sidebar-resizer')) {
-                const resizer = document.createElement('div');
-                resizer.className = 'sidebar-resizer';
-                resizer.style.cssText = 'width: 5px; background: transparent; position: absolute; right: 0; top: 0; bottom: 0; cursor: ew-resize; z-index: 200;';
-                
-                resizer.addEventListener('mouseenter', () => resizer.style.background = 'rgba(59, 130, 246, 0.5)');
-                resizer.addEventListener('mouseleave', () => resizer.style.background = 'transparent');
-                
-                sidebar.appendChild(resizer);
-                
-                let isResizingSidebar = false;
-                resizer.addEventListener('mousedown', (e) => {
-                    isResizingSidebar = true;
-                    document.body.style.cursor = 'ew-resize';
-                    e.preventDefault();
-                });
-                
-                document.addEventListener('mousemove', (e) => {
-                    if (!isResizingSidebar) return;
-                    const newWidth = e.clientX - sidebar.getBoundingClientRect().left;
-                    if (newWidth > 80 && newWidth < 400) {
-                        sidebar.style.width = newWidth + 'px';
-                    }
-                });
-                
-                document.addEventListener('mouseup', () => {
-                    if (isResizingSidebar) {
-                        isResizingSidebar = false;
-                        document.body.style.cursor = '';
-                    }
-                });
-            }
-        });
-        
-        // --- ENTRY NO NAVIGATION LOGIC ---
-        const mockEntries = ['ASM-24001', 'ASM-24002', 'ASM-24003', 'ASM-24004', 'ASM-24005'];
-        let currentEntryIndex = -1; // -1 represents "*** NEW ***"
 
-        function updateEntryDisplay() {
-            const input = document.getElementById('entryNoInput');
-            if (currentEntryIndex === -1) {
-                input.value = '';
-                input.placeholder = '*** NEW ***';
-                input.style.color = 'var(--color-blue)';
+        let itemsMaster = [];
+        let bomsList = [];
+        let suppliers = [];
+        let asmHistory = [];
+        let asmIndex = -1;
+        let currentBomComponents = [];
+        let modalBomComponents = [];
+
+        document.getElementById("entryDateInput").valueAsDate = new Date();
+
+        async function loadInitial() {
+            const [items, boms, sups, locs, asms] = await Promise.all([
+                Telalube.api("/items"),
+                Telalube.api("/boms"),
+                Telalube.api("/suppliers"),
+                Telalube.api("/locations?type=WAREHOUSE"),
+                Telalube.api("/assemblies"),
+            ]);
+            itemsMaster = items;
+            bomsList = boms;
+            suppliers = sups;
+            asmHistory = asms;
+
+            const masterOptions = items.filter((i) => ["WIP", "LUBE", "SEMI"].includes(i.category));
+            const mSel = document.getElementById("masterItemSelect");
+            mSel.innerHTML = masterOptions.map((i) => `<option value="${i.code}">${i.code} - ${i.description}</option>`).join("");
+            document.getElementById("bom_master").innerHTML = mSel.innerHTML;
+
+            const sOpts = `<option value="">-- Any Supplier --</option>` + sups.map((s) => `<option value="${s.code}">${s.code} - ${s.name}</option>`).join("");
+            document.getElementById("supplierSelect").innerHTML = sOpts;
+            document.getElementById("bom_supplier").innerHTML = sOpts;
+
+            document.getElementById("locationSelect").innerHTML = locs.map((l) => `<option value="${l.code}" ${l.code === "WH1" ? "selected" : ""}>${l.code} - ${l.name}</option>`).join("");
+
+            filterBomsByMaster();
+        }
+
+        function filterBomsByMaster() {
+            const master = document.getElementById("masterItemSelect").value;
+            const matching = bomsList.filter((b) => b.master_item_code === master);
+            const bSel = document.getElementById("bomSelect");
+            bSel.innerHTML = `<option value="">-- Custom / Select Formula --</option>` + matching.map((b) => `<option value="${b.bom_no}">${b.bom_no} (${b.supplier_code || "Std"}) - ${b.description}</option>`).join("");
+            if (matching.length > 0) {
+                bSel.value = matching[0].bom_no;
+                applySelectedBom();
+            }
+        }
+
+        function applySelectedBom() {
+            const bomNo = document.getElementById("bomSelect").value;
+            const bom = bomsList.find((b) => b.bom_no === bomNo);
+            if (!bom) return;
+            if (bom.supplier_code) document.getElementById("supplierSelect").value = bom.supplier_code;
+            document.getElementById("buildQtyInput").value = Number(bom.build_qty);
+            document.getElementById("outputQtyInput").value = Number(bom.build_qty);
+            currentBomComponents = bom.components || [];
+            recalcExplosion();
+        }
+
+        function recalcOutput() {
+            const bq = parseFloat(document.getElementById("buildQtyInput").value) || 0;
+            const conv = parseFloat(document.getElementById("conversionInput").value) || 1;
+            document.getElementById("outputQtyInput").value = (bq * conv).toFixed(2);
+        }
+
+        function recalcExplosion() {
+            recalcOutput();
+            const bomNo = document.getElementById("bomSelect").value;
+            const bom = bomsList.find((b) => b.bom_no === bomNo);
+            if (!bom || !currentBomComponents.length) return;
+            const ratio = (parseFloat(document.getElementById("buildQtyInput").value) || 0) / (Number(bom.build_qty) || 1);
+            const tb = document.getElementById("itemsBody");
+            tb.innerHTML = "";
+            currentBomComponents.forEach((c) => {
+                const qtyUsed = Number((Number(c.qty_required) * ratio).toFixed(2));
+                const wastage = Number(((qtyUsed * Number(c.wastage_pct || 0)) / 100).toFixed(2));
+                appendAsmRow({ component_code: c.component_code, description: c.description, unit: c.unit, qty_used: qtyUsed, wastage });
+            });
+            calcTotalRaw();
+        }
+
+        function appendAsmRow(r) {
+            const itemObj = itemsMaster.find((i) => i.code === r.component_code);
+            const stock = itemObj ? Number(itemObj.total_stock || 0) : 0;
+            const lack = stock < (Number(r.qty_used) + Number(r.wastage || 0));
+            const tr = document.createElement("tr");
+            tr.dataset.row = JSON.stringify(r);
+            tr.innerHTML = `
+                <td><strong>${r.component_code}</strong></td>
+                <td>${r.description || ""}</td>
+                <td style="text-align:center;">${r.unit || ""}</td>
+                <td style="text-align:right; color:${lack ? "#ef4444" : "#10b981"}; font-weight:700;">${stock.toFixed(2)}</td>
+                <td style="text-align:right;" class="row-qty">${Number(r.qty_used).toFixed(2)}</td>
+                <td style="text-align:right;">${Number(r.wastage || 0).toFixed(2)}</td>
+            `;
+            tr.addEventListener("dblclick", () => { if (confirm("Remove component line?")) { tr.remove(); calcTotalRaw(); } });
+            document.getElementById("itemsBody").appendChild(tr);
+        }
+
+        function commitAsmRow() {
+            const code = document.getElementById("in_asm_comp").value.trim().toUpperCase();
+            if (!code) return;
+            appendAsmRow({
+                component_code: code,
+                description: document.getElementById("in_asm_desc").value.trim() || code,
+                unit: document.getElementById("in_asm_unit").value.trim() || "Litre",
+                qty_used: parseFloat(document.getElementById("in_asm_qty").value) || 0,
+                wastage: parseFloat(document.getElementById("in_asm_wastage").value) || 0,
+            });
+            ["in_asm_comp", "in_asm_desc", "in_asm_unit", "in_asm_qty"].forEach((id) => (document.getElementById(id).value = ""));
+            document.getElementById("in_asm_wastage").value = "0";
+            calcTotalRaw();
+        }
+
+        function deleteLastAsmRow() {
+            const tb = document.getElementById("itemsBody");
+            if (tb.lastElementChild) { tb.lastElementChild.remove(); calcTotalRaw(); }
+        }
+
+        function calcTotalRaw() {
+            let sum = 0;
+            document.querySelectorAll("#itemsBody .row-qty").forEach((td) => { sum += parseFloat(td.textContent) || 0; });
+            document.getElementById("mainTotalRawUsed").textContent = sum.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        async function saveAssembly() {
+            const rows = Array.from(document.querySelectorAll("#itemsBody tr")).map((tr) => JSON.parse(tr.dataset.row));
+            if (!rows.length) return Telalube.showToast("Missing Components", "Add formula components first.", "alert-triangle", "#f59e0b");
+            const payload = {
+                entry_no: document.getElementById("entryNoInput").value.trim(),
+                entry_date: document.getElementById("entryDateInput").value,
+                master_item_code: document.getElementById("masterItemSelect").value,
+                bom_no: document.getElementById("bomSelect").value || null,
+                supplier_code: document.getElementById("supplierSelect").value || null,
+                location_code: document.getElementById("locationSelect").value,
+                build_qty: parseFloat(document.getElementById("buildQtyInput").value) || 0,
+                conversion: parseFloat(document.getElementById("conversionInput").value) || 1,
+                output_qty: parseFloat(document.getElementById("outputQtyInput").value) || 0,
+                status: document.getElementById("asmStatusSelect").value,
+                description: document.getElementById("asmDescInput").value.trim(),
+                actor: currentUser.username,
+                items: rows,
+            };
+            try {
+                const res = await Telalube.api("/assemblies", { method: "POST", body: JSON.stringify(payload) });
+                Telalube.showToast("Production Recorded!", `Batch ${res.entry_no} (${res.batch_no}) saved with status ${res.status}.`);
+                await loadInitial();
+                navAsm("new");
+            } catch (err) {
+                Telalube.showToast("Production Error", err.message, "x-circle", "#ef4444");
+            }
+        }
+
+        function openBomModal() {
+            const bomNo = document.getElementById("bomSelect").value;
+            const bom = bomsList.find((b) => b.bom_no === bomNo);
+            if (bom) {
+                document.getElementById("bom_no").value = bom.bom_no;
+                document.getElementById("bom_master").value = bom.master_item_code;
+                document.getElementById("bom_supplier").value = bom.supplier_code || "";
+                document.getElementById("bom_desc").value = bom.description;
+                document.getElementById("bom_bqty").value = Number(bom.build_qty);
+                modalBomComponents = [...(bom.components || [])];
             } else {
-                input.value = mockEntries[currentEntryIndex];
-                input.style.color = 'var(--text-primary)';
+                document.getElementById("bom_no").value = "";
+                document.getElementById("bom_desc").value = "";
+                modalBomComponents = [];
+            }
+            renderModalBomComps();
+            document.getElementById("bomModal").style.display = "flex";
+        }
+
+        function addBomCompRow() {
+            const code = document.getElementById("bc_code").value.trim().toUpperCase();
+            if (!code) return;
+            modalBomComponents.push({
+                component_code: code,
+                description: document.getElementById("bc_desc").value.trim() || code,
+                unit: document.getElementById("bc_unit").value.trim() || "Litre",
+                qty_required: parseFloat(document.getElementById("bc_qty").value) || 0,
+                wastage_pct: parseFloat(document.getElementById("bc_waste").value) || 0,
+            });
+            ["bc_code", "bc_desc", "bc_qty"].forEach((id) => (document.getElementById(id).value = ""));
+            renderModalBomComps();
+        }
+
+        function renderModalBomComps() {
+            document.getElementById("bomCompBody").innerHTML = modalBomComponents.map((c, i) => `
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:6px; font-weight:700;">${c.component_code}</td>
+                    <td style="padding:6px;">${c.description}</td>
+                    <td style="padding:6px;">${c.unit}</td>
+                    <td style="padding:6px; text-align:right;">${Number(c.qty_required).toFixed(2)}</td>
+                    <td style="padding:6px; text-align:right;">${Number(c.wastage_pct || 0).toFixed(2)}%</td>
+                    <td style="padding:6px; text-align:center;"><button type="button" onclick="modalBomComponents.splice(${i},1); renderModalBomComps();" style="border:none; background:none; color:#ef4444; cursor:pointer;">✕</button></td>
+                </tr>`).join("");
+        }
+
+        async function saveBom() {
+            const payload = {
+                bom_no: document.getElementById("bom_no").value.trim().toUpperCase(),
+                master_item_code: document.getElementById("bom_master").value,
+                supplier_code: document.getElementById("bom_supplier").value || null,
+                description: document.getElementById("bom_desc").value.trim(),
+                build_qty: parseFloat(document.getElementById("bom_bqty").value) || 1000,
+                approved_by: currentUser.username,
+                components: modalBomComponents,
+            };
+            try {
+                await Telalube.api("/boms", { method: "POST", body: JSON.stringify(payload) });
+                Telalube.showToast("Formula Saved", `BOM ${payload.bom_no} saved to PostgreSQL.`);
+                document.getElementById("bomModal").style.display = "none";
+                await loadInitial();
+            } catch (err) {
+                Telalube.showToast("BOM Error", err.message, "x-circle", "#ef4444");
             }
         }
 
-        function navigateEntry(action) {
-            if (action === 'first') {
-                if (mockEntries.length > 0) currentEntryIndex = 0;
-            } else if (action === 'prev') {
-                if (currentEntryIndex > 0) {
-                    currentEntryIndex--;
-                } else if (currentEntryIndex === -1 && mockEntries.length > 0) {
-                    currentEntryIndex = mockEntries.length - 1;
-                }
-            } else if (action === 'next') {
-                if (currentEntryIndex >= 0 && currentEntryIndex < mockEntries.length - 1) {
-                    currentEntryIndex++;
-                } else if (currentEntryIndex === mockEntries.length - 1) {
-                    // Optional: loop to new, but let's just stay on last
-                }
-            } else if (action === 'last') {
-                if (mockEntries.length > 0) currentEntryIndex = mockEntries.length - 1;
-            } else if (action === 'new') {
-                currentEntryIndex = -1;
-            }
-            updateEntryDisplay();
+        function loadAsmIntoForm(a) {
+            document.getElementById("entryNoInput").value = a.entry_no;
+            if (a.entry_date) document.getElementById("entryDateInput").value = a.entry_date.slice(0, 10);
+            document.getElementById("masterItemSelect").value = a.master_item_code;
+            filterBomsByMaster();
+            if (a.bom_no) document.getElementById("bomSelect").value = a.bom_no;
+            if (a.supplier_code) document.getElementById("supplierSelect").value = a.supplier_code;
+            document.getElementById("buildQtyInput").value = Number(a.build_qty);
+            document.getElementById("conversionInput").value = Number(a.conversion);
+            document.getElementById("outputQtyInput").value = Number(a.output_qty);
+            document.getElementById("asmDescInput").value = a.description || "";
+            document.getElementById("itemsBody").innerHTML = "";
+            (a.items || []).forEach(appendAsmRow);
+            calcTotalRaw();
         }
+
+        function navAsm(dir) {
+            if (dir === "new") {
+                asmIndex = -1;
+                document.getElementById("entryNoInput").value = "";
+                document.getElementById("asmDescInput").value = "";
+                recalcExplosion();
+                return;
+            }
+            if (!asmHistory.length) return;
+            if (dir === "first") asmIndex = 0;
+            else if (dir === "last") asmIndex = asmHistory.length - 1;
+            else if (dir === "prev") asmIndex = Math.max(0, asmIndex <= 0 ? 0 : asmIndex - 1);
+            else if (dir === "next") asmIndex = Math.min(asmHistory.length - 1, asmIndex + 1);
+            loadAsmIntoForm(asmHistory[asmIndex]);
+        }
+
+        function openAsmHistory() {
+            document.getElementById("asmHistoryBody").innerHTML = asmHistory.map((a, idx) => `
+                <tr style="border-bottom:1px solid #f1f5f9;">
+                    <td style="padding:8px; font-weight:700;">${a.entry_no}</td>
+                    <td style="padding:8px;">${(a.entry_date || "").slice(0, 10)}</td>
+                    <td style="padding:8px;">${a.master_item_code}</td>
+                    <td style="padding:8px;">${a.bom_no || "-"}</td>
+                    <td style="padding:8px; text-align:right;">${Number(a.output_qty).toFixed(2)}</td>
+                    <td style="padding:8px;">${a.status}</td>
+                    <td style="padding:8px;"><button class="btn-primary" style="padding:4px 10px; font-size:0.8rem;" onclick="loadAsmIntoForm(asmHistory[${idx}]); document.getElementById('asmHistoryModal').style.display='none';">View</button></td>
+                </tr>`).join("");
+            document.getElementById("asmHistoryModal").style.display = "flex";
+        }
+
+        loadInitial();
     </script>
 </body>
 </html>
-
-

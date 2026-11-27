@@ -1,0 +1,16 @@
+{
+  "name": "telalube-factory-system",
+  "version": "2.0.0",
+  "description": "Telalube Lubricants Factory ERP, Blending BOM, Station Delivery & QMS System",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "qms-check": "node qms-check.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pg": "^8.11.5"
+  }
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QMS Check & Factory Organization Structure - Telalube</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="lang.js"></script>
+    <script src="telalube-client.js"></script>
+    <script>Telalube.requireAuth();</script>
+    <style>
+        .org-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 16px; }
+        .org-card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px; box-shadow: var(--shadow-sm); }
+        .badge { padding: 3px 10px; border-radius: 14px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+        .check-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #f1f5f9; gap: 12px; }
+    </style>
+</head>
+<body class="light-mode">
+    <div class="app-container">
+        <nav class="top-nav">
+            <div class="nav-brand"><i data-lucide="package" class="brand-icon"></i><span data-i18n="sys_title">Telalube<br/>Factory</span></div>
+            <div class="nav-items"></div>
+            <div class="nav-user" style="position:relative; cursor:pointer;" onclick="document.getElementById('userDropdown').classList.toggle('show')">
+                <img src="" alt="User" class="avatar" id="avatarImg">
+                <div id="userDropdown" class="dropdown-menu">
+                    <div class="dropdown-header"><strong id="displayUsername">User</strong><span id="displayRole" style="display:block;font-size:0.78rem;">Role</span></div>
+                    <hr style="border-top:1px solid var(--border-glass); border-bottom:none; margin:4px 0;">
+                    <a href="users.html" id="manageUsersBtn" style="display:none;"><i data-lucide="users"></i> Manage Users</a>
+                    <a href="login.html" style="color:var(--color-red);" onclick="localStorage.removeItem('currentUser');"><i data-lucide="log-out"></i> Logout</a>
+                </div>
+            </div>
+        </nav>
+
+        <main class="dashboard">
+            <div class="dashboard-header" style="margin-bottom: 18px;">
+                <div>
+                    <h1 class="page-title">Telalube QMS Check &amp; Factory Organization Structure</h1>
+                    <p class="page-subtitle">CEO • Factory Manager • Production Manager • QMA • QA • Warehouse Manager • Software Engineering • QMS Check</p>
+                </div>
+                <button type="button" class="btn-primary" style="display:flex; align-items:center; gap:8px; padding:12px 22px; background:#0f172a;" onclick="runQmsAudit()">
+                    <i data-lucide="shield-check" style="width:18px;"></i> Run QMS System Check (100% Audit)
+                </button>
+            </div>
+
+            <!-- Live QMS Audit Score Panel -->
+            <div class="glass-panel" style="padding:20px; background:white; margin-bottom:20px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                    <div>
+                        <h3 style="margin:0;">QMS Code &amp; Database Integrity Audit</h3>
+                        <span id="auditMeta" style="font-size:0.84rem; color:#64748b;">Click "Run QMS System Check" to verify all 8 factory &amp; code controls.</span>
+                    </div>
+                    <div id="auditScoreBadge" style="font-size:1.6rem; font-weight:800; color:#10b981; background:#d1fae5; padding:8px 18px; border-radius:12px;">--%</div>
+                </div>
+                <div id="auditChecksList" style="border:1px solid #e2e8f0; border-radius:10px; overflow:hidden;"></div>
+            </div>
+
+            <!-- Pending QA / QMA Approval Queues -->
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap:18px; margin-bottom:20px;">
+                <div class="glass-panel" style="padding:18px; background:white;">
+                    <h3 style="margin-top:0;">Pending Purchase QA Inspections</h3>
+                    <div id="pendingPoQueue"></div>
+                </div>
+                <div class="glass-panel" style="padding:18px; background:white;">
+                    <h3 style="margin-top:0;">Pending Production QA / QMA Release</h3>
+                    <div id="pendingAsmQueue"></div>
+                </div>
+            </div>
+
+            <!-- Factory Organization Chart & Role Matrix -->
+            <div class="glass-panel" style="padding:20px; background:white;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0;">Telalube Factory Organization Structure (8 Roles)</h3>
+                    <a href="users.html" style="color:#2563eb; font-weight:600; text-decoration:none;">Manage Users &amp; Assignments →</a>
+                </div>
+                <div id="orgGrid" class="org-grid"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const currentUser = Telalube.getCurrentUser();
+        Telalube.wireSidebarNavigation("qms.html");
+        Telalube.initUserHeader();
+        lucide.createIcons();
+
+        async function loadOrgAndQueues() {
+            const [org, pos, asms, audits] = await Promise.all([
+                Telalube.api("/org-structure"),
+                Telalube.api("/purchases"),
+                Telalube.api("/assemblies"),
+                Telalube.api("/qms/audits"),
+            ]);
+
+            // Render Org Chart Cards
+            document.getElementById("orgGrid").innerHTML = org.roles.map((r) => {
+                const meta = Telalube.ROLE_META[r.code] || { bg: "#f1f5f9", color: "#334155" };
+                const assigned = org.users.filter((u) => u.role === r.code);
+                return `
+                    <div class="org-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                            <span class="badge" style="background:${meta.bg}; color:${meta.color};">Level ${r.level}</span>
+                            <span style="font-size:0.75rem; color:#64748b;">${r.reports_to ? "Reports to: " + r.reports_to : "Top Executive"}</span>
+                        </div>
+                        <h4 style="margin:0 0 2px; color:#0f172a;">${r.title}</h4>
+                        <div style="font-size:0.8rem; color:#2563eb; margin-bottom:8px;">${r.title_km}</div>
+                        <p style="font-size:0.82rem; color:#475569; margin:0 0 10px;">${r.description}</p>
+                        <div style="font-size:0.78rem; background:#f8fafc; padding:8px; border-radius:8px;">
+                            <strong>Staff:</strong> ${assigned.map((u) => u.username).join(", ") || "Unassigned"}
+                        </div>
+                    </div>`;
+            }).join("");
+
+            // Pending PO QA
+            const pendingPOs = pos.filter((p) => p.qa_status === "PENDING_QA");
+            document.getElementById("pendingPoQueue").innerHTML = pendingPOs.length === 0
+                ? `<div style="color:#10b981; font-weight:600; padding:10px;">No purchases waiting for QA inspection.</div>`
+                : pendingPOs.map((p) => `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #f1f5f9;">
+                        <div><strong>${p.doc_no}</strong> (${p.supplier_name || p.supplier_code})<br><span style="font-size:0.8rem; color:#64748b;">$${Number(p.total_amount).toFixed(2)}</span></div>
+                        <div style="display:flex; gap:6px;">
+                            <button onclick="qaPurchase('${p.doc_no}','APPROVED')" style="background:#10b981; color:white; border:none; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:0.8rem;">QA Pass</button>
+                            <button onclick="qaPurchase('${p.doc_no}','REJECTED_NC')" style="background:#ef4444; color:white; border:none; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:0.8rem;">Reject → NC</button>
+                        </div>
+                    </div>`).join("");
+
+            // Pending Assembly QA / QMA
+            const pendingAsms = asms.filter((a) => a.status === "PENDING_QA" || !a.qma_verified_by);
+            document.getElementById("pendingAsmQueue").innerHTML = pendingAsms.length === 0
+                ? `<div style="color:#10b981; font-weight:600; padding:10px;">All production batches QA released &amp; QMA verified.</div>`
+                : pendingAsms.map((a) => `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid #f1f5f9;">
+                        <div><strong>${a.entry_no}</strong> (${a.master_item_code} x ${Number(a.output_qty).toFixed(1)})<br><span style="font-size:0.8rem; color:#64748b;">Status: ${a.status} | QMA: ${a.qma_verified_by || "Pending"}</span></div>
+                        <div style="display:flex; gap:6px;">
+                            ${a.status === "PENDING_QA" ? `
+                                <button onclick="qaAsm('${a.entry_no}','QA_PASSED')" style="background:#10b981; color:white; border:none; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:0.8rem;">QA Release</button>
+                                <button onclick="qaAsm('${a.entry_no}','QA_NC')" style="background:#ef4444; color:white; border:none; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:0.8rem;">NC Hold</button>
+                            ` : `
+                                <button onclick="qaAsm('${a.entry_no}','QMA_VERIFY')" style="background:#0d9488; color:white; border:none; border-radius:6px; padding:5px 10px; cursor:pointer; font-size:0.8rem;">QMA Verify</button>
+                            `}
+                        </div>
+                    </div>`).join("");
+
+            if (audits.length > 0) renderAudit(audits[0]);
+            else runQmsAudit();
+        }
+
+        function renderAudit(audit) {
+            const pct = Number(audit.score_pct || 0);
+            const badge = document.getElementById("auditScoreBadge");
+            badge.textContent = `${pct.toFixed(0)}% (${audit.passed_checks}/${audit.total_checks})`;
+            badge.style.background = pct === 100 ? "#d1fae5" : "#fee2e2";
+            badge.style.color = pct === 100 ? "#059669" : "#dc2626";
+            document.getElementById("auditMeta").textContent = `Latest Audit ${audit.audit_code} by ${audit.run_by} at ${new Date(audit.created_at).toLocaleString()}`;
+
+            const details = Array.isArray(audit.details) ? audit.details : [];
+            document.getElementById("auditChecksList").innerHTML = details.map((c) => `
+                <div class="check-row">
+                    <div>
+                        <strong style="color:#0f172a;">[${c.id}] ${c.name}</strong>
+                        <div style="font-size:0.82rem; color:#64748b; margin-top:2px;">${c.detail}</div>
+                    </div>
+                    <span class="badge" style="background:${c.passed ? "#d1fae5" : "#fee2e2"}; color:${c.passed ? "#059669" : "#dc2626"};">${c.passed ? "PASS" : "FAIL"}</span>
+                </div>`).join("");
+        }
+
+        async function runQmsAudit() {
+            try {
+                const audit = await Telalube.api("/qms/audit", {
+                    method: "POST",
+                    body: JSON.stringify({ actor: currentUser.username }),
+                });
+                renderAudit(audit);
+                Telalube.showToast("QMS Audit Complete", `System Score: ${audit.score_pct}% (${audit.passed_checks}/${audit.total_checks} checks passed).`);
+            } catch (err) {
+                Telalube.showToast("Audit Error", err.message, "x-circle", "#ef4444");
+            }
+        }
+
+        async function qaPurchase(docNo, decision) {
+            try {
+                await Telalube.api(`/purchases/${encodeURIComponent(docNo)}/qa`, {
+                    method: "POST",
+                    body: JSON.stringify({ decision, actor: currentUser.username, qa_notes: "Lab Checked" }),
+                });
+                Telalube.showToast("QA Updated", `PO ${docNo} -> ${decision}`);
+                loadOrgAndQueues();
+            } catch (err) {
+                Telalube.showToast("Error", err.message, "x-circle", "#ef4444");
+            }
+        }
+
+        async function qaAsm(entryNo, action) {
+            try {
+                await Telalube.api(`/assemblies/${encodeURIComponent(entryNo)}/qa`, {
+                    method: "POST",
+                    body: JSON.stringify({ action, actor: currentUser.username }),
+                });
+                Telalube.showToast("Batch Updated", `${entryNo} -> ${action}`);
+                loadOrgAndQueues();
+            } catch (err) {
+                Telalube.showToast("Error", err.message, "x-circle", "#ef4444");
+            }
+        }
+
+        loadOrgAndQueues();
+    </script>
+</body>
+</html>

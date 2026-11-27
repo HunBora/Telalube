@@ -3,129 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Management - Inventory System</title>
+    <title>User & Org Role Management - Telalube</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        .table-container {
-            width: 100%;
-            overflow-x: auto;
-            margin-top: 24px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: var(--shadow-sm);
-        }
-        th, td {
-            padding: 16px;
-            text-align: left;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
-        }
-        th {
-            background: #f8fafc;
-            color: var(--text-secondary);
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        td {
-            color: var(--text-primary);
-            font-size: 0.95rem;
-        }
-        .role-badge {
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-        .role-admin { background: var(--soft-blue); color: var(--color-blue); }
-        .role-user { background: var(--soft-green); color: var(--color-green); }
-        
-        .action-btn {
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            padding: 6px;
-            border-radius: 6px;
-            transition: 0.2s;
-        }
-        .btn-delete { color: var(--color-red); }
-        .btn-delete:hover { background: rgba(239, 68, 68, 0.1); }
-        .btn-edit { color: var(--color-blue); }
-        .btn-edit:hover { background: rgba(59, 130, 246, 0.1); }
-        
-        .btn-back {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            text-decoration: none;
-            color: var(--color-blue);
-            font-weight: 500;
-            margin-bottom: 24px;
-        }
-        .btn-back:hover { text-decoration: underline; }
-    </style>
-    <!-- Translation Script -->
     <script src="lang.js"></script>
+    <script src="telalube-client.js"></script>
+    <style>
+        .table-container { width: 100%; overflow-x: auto; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm); }
+        th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid rgba(0,0,0,0.06); }
+        th { background: #f8fafc; color: var(--text-secondary); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; }
+        .role-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 700; display: inline-block; }
+        .action-btn { background: transparent; border: none; cursor: pointer; padding: 6px; border-radius: 6px; }
+        .btn-delete { color: #ef4444; }
+        .btn-edit { color: #2563eb; }
+    </style>
 </head>
 <body class="light-mode">
     <div class="app-container">
-        
-        <!-- Top Navigation -->
         <nav class="top-nav">
             <div class="nav-brand">
-                <i data-lucide="users" class="brand-icon"></i>
-                <span>User<br/>Management</span>
+                <i data-lucide="package" class="brand-icon"></i>
+                <span data-i18n="sys_title">Telalube<br/>Factory</span>
             </div>
+            <div class="nav-items"></div>
         </nav>
 
-        <!-- Main Content -->
         <main class="dashboard">
-            <a href="index.html" class="btn-back"><i data-lucide="arrow-left"></i> <span data-i18n="back_to_dashboard">Back to Dashboard</span></a>
-            
-            <div class="dashboard-header" style="margin-bottom: 0;">
+            <div class="dashboard-header" style="margin-bottom: 16px;">
                 <div>
-                    <h1 class="page-title" data-i18n="dropdown_manage_users">Manage Users</h1>
-                    <p class="page-subtitle">View, edit, and delete user accounts.</p>
+                    <h1 class="page-title" data-i18n="dropdown_manage_users">Manage Users &amp; Factory Roles</h1>
+                    <p class="page-subtitle">CEO, Factory Manager, Production Manager, QMA, QA, Warehouse Manager, Software Engineering, QMS Check</p>
                 </div>
-                <div style="display: flex; align-items: center; gap: 16px;">
-                    <button class="btn-primary" style="display: flex; align-items: center; gap: 8px;" onclick="openCreateModal()">
-                        <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i> <span data-i18n="create_user">Create User</span>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <button class="btn-primary" style="display:flex; align-items:center; gap:8px;" onclick="openCreateModal()">
+                        <i data-lucide="user-plus" style="width:18px; height:18px;"></i> Create User
                     </button>
-                    
-                    <!-- Theme Switcher -->
-                    <div class="theme-switcher" style="cursor: pointer; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border-glass);" onclick="toggleTheme()">
-                        <i data-lucide="moon" style="width: 20px; height: 20px; color: var(--text-secondary);"></i>
-                    </div>
-
-                    <!-- Language Switcher -->
-                    <div class="lang-switcher" style="position: relative; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--bg-glass); border: 1px solid var(--border-glass);" onclick="document.getElementById('langDropdown').classList.toggle('show')">
-                        <i data-lucide="globe" style="width: 20px; height: 20px; color: var(--text-secondary);"></i>
-                        <div id="langDropdown" class="dropdown-menu" style="left: auto; right: 0; top: 100%; bottom: auto; margin-top: 12px; min-width: 150px;">
-                            <a href="#" onclick="changeLanguage('km')"><span style="margin-right:8px;">🇰🇭</span> ខ្មែរ</a>
-                            <a href="#" onclick="changeLanguage('en')"><span style="margin-right:8px;">🇬🇧</span> English</a>
-                            <a href="#" onclick="changeLanguage('zh')"><span style="margin-right:8px;">🇨🇳</span> 中文</a>
-                        </div>
-                    </div>
-
-                    <!-- User Profile -->
-                    <div class="nav-user" style="position: relative; cursor: pointer; margin: 0;" onclick="document.getElementById('userDropdown').classList.toggle('show')">
-                        <img src="" alt="User" class="avatar" id="avatarImg">
-                        <div id="userDropdown" class="dropdown-menu" style="left: auto; right: 0; top: 100%; bottom: auto; margin-top: 8px;">
-                            <div class="dropdown-header">
-                                <strong id="displayUsername">Admin</strong>
-                                <span id="displayRole" style="display:block; font-size: 0.8rem; color: var(--text-secondary);">Role</span>
-                            </div>
-                            <hr style="border-top: 1px solid var(--border-glass); border-bottom: none; margin: 4px 0;">
-                            <a href="index.html"><i data-lucide="layout-dashboard"></i> <span data-i18n="dropdown_dashboard">Dashboard</span></a>
-                            <a href="login.html" id="logoutBtn" style="color: var(--color-red);" onclick="localStorage.removeItem('currentUser');"><i data-lucide="log-out"></i> <span data-i18n="dropdown_logout">Logout</span></a>
-                        </div>
-                    </div>
+                    <a href="qms.html" class="btn-outline" style="padding:10px 16px; border-radius:10px; border:1px solid #cbd5e1; text-decoration:none; color:#0f172a; font-weight:600;">View Org Chart &amp; QMS</a>
                 </div>
             </div>
 
@@ -134,254 +49,137 @@
                     <thead>
                         <tr>
                             <th>Username</th>
-                            <th>Password</th>
+                            <th>Full Name</th>
                             <th>Role</th>
+                            <th>Department</th>
+                            <th>Status</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <!-- Rows populated by JS -->
-                    </tbody>
+                    <tbody></tbody>
                 </table>
             </div>
-            
         </main>
     </div>
 
-    <!-- Create User Modal -->
-    <div id="createUserModal" class="modal-overlay">
-        <div class="modal-content glass-panel">
-            <div class="modal-header">
-
-                <h2 data-i18n="create_user">Create New User</h2>
-                <button class="close-btn" onclick="document.getElementById('createUserModal').style.display='none'"><i data-lucide="x"></i></button>
+    <!-- Create/Edit User Modal -->
+    <div id="userModal" class="modal-overlay" style="display:none; align-items:center; justify-content:center;">
+        <div class="modal-content glass-panel" style="width:460px; max-width:95vw; background:white; padding:24px;">
+            <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h2 id="modalTitle" style="margin:0;">Create User</h2>
+                <button class="close-btn" onclick="document.getElementById('userModal').style.display='none'"><i data-lucide="x"></i></button>
             </div>
-            <div class="modal-body">
-                <form id="createUserForm">
-                    <div class="input-group">
-                        <label data-i18n="username">Username</label>
-                        <input type="text" id="createUsername" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Password</label>
-                        <input type="password" id="createPassword" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Role</label>
-                        <select id="createRole" required>
-                            <option value="user">User (View & Input Only)</option>
-                            <option value="admin">Admin (Full Access)</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn-primary" style="width:100%; margin-top:16px;">Create User</button>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Edit User Modal -->
-    <div id="editUserModal" class="modal-overlay">
-        <div class="modal-content glass-panel">
-            <div class="modal-header">
-                <h2>Edit User Details</h2>
-                <button class="close-btn" onclick="document.getElementById('editUserModal').style.display='none'"><i data-lucide="x"></i></button>
-            </div>
-            <div class="modal-body">
-                <form id="editUserForm">
-                    <input type="hidden" id="editIndex">
-                    <div class="input-group">
-                        <label>Username</label>
-                        <input type="text" id="editUsername" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Password</label>
-                        <input type="text" id="editPassword" required>
-                    </div>
-                    <div class="input-group">
-                        <label>Role</label>
-                        <select id="editRole" required>
-                            <option value="user">User (View & Input Only)</option>
-                            <option value="admin">Admin (Full Access)</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="btn-primary" style="width:100%; margin-top:16px;">Save Changes</button>
-                </form>
-            </div>
+            <form id="userForm" style="display:flex; flex-direction:column; gap:12px;">
+                <input type="hidden" id="editId">
+                <div>
+                    <label style="font-size:0.85rem; font-weight:600;">Username</label>
+                    <input type="text" id="fUsername" required class="form-control" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; font-weight:600;">Full Name</label>
+                    <input type="text" id="fFullName" required class="form-control" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; font-weight:600;">Password</label>
+                    <input type="text" id="fPassword" required class="form-control" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;">
+                </div>
+                <div>
+                    <label style="font-size:0.85rem; font-weight:600;">Factory Org Role</label>
+                    <select id="fRole" required class="form-control" style="width:100%; padding:9px; border:1px solid #cbd5e1; border-radius:8px;">
+                        <option value="CEO">CEO (Chief Executive Officer)</option>
+                        <option value="FACTORY_MANAGER">Factory Manager</option>
+                        <option value="PRODUCTION_MANAGER">Production Manager</option>
+                        <option value="QMA">QMA (Quality Management Assurance)</option>
+                        <option value="QA">QA (Quality Assurance Lab)</option>
+                        <option value="WAREHOUSE_MANAGER">Warehouse Manager</option>
+                        <option value="SOFTWARE_ENG">Software Engineering (Coding &amp; Admin)</option>
+                        <option value="QMS_AUDITOR">QMS Check Code / Inspector</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="margin-top:8px; padding:10px;">Save User</button>
+            </form>
         </div>
     </div>
 
     <script>
+        const currentUser = Telalube.requireAuth();
+        Telalube.wireSidebarNavigation("users.html");
         lucide.createIcons();
 
-        // Check Auth
-        let currentUser;
-        try {
-            currentUser = JSON.parse(localStorage.getItem('currentUser'));
-        } catch(e) {}
-        
-        if (!currentUser || currentUser.role !== 'admin') {
-            alert('Access Denied. Only Admins can access this page.');
-            window.location.href = 'index.html';
+        if (!["CEO", "FACTORY_MANAGER", "SOFTWARE_ENG", "admin"].includes(currentUser.role)) {
+            alert("Access Denied: Only CEO, Factory Manager, or Software Engineering can manage users.");
+            window.location.href = "index.html";
         }
 
-        // Display Header Data
-        document.getElementById('displayUsername').textContent = currentUser.username;
-        document.getElementById('displayRole').textContent = currentUser.role.toUpperCase();
-        document.getElementById('avatarImg').src = `https://ui-avatars.com/api/?name=${currentUser.username}&background=random`;
-
-        // Load Users
-        function loadUsers() {
-            const users = JSON.parse(localStorage.getItem('users')) || [];
-            const tbody = document.querySelector('#usersTable tbody');
-            tbody.innerHTML = '';
-
-            users.forEach((user, index) => {
-                const tr = document.createElement('tr');
-                
-                const roleClass = user.role === 'admin' ? 'role-admin' : 'role-user';
-
-                tr.innerHTML = `
-                    <td><strong>${user.username}</strong></td>
-                    <td><span style="color: #94a3b8;">${user.password}</span></td>
-                    <td><span class="role-badge ${roleClass}">${user.role}</span></td>
+        async function loadUsers() {
+            const users = await Telalube.api("/users");
+            const tbody = document.querySelector("#usersTable tbody");
+            tbody.innerHTML = users.map((u) => {
+                const meta = Telalube.ROLE_META[u.role] || { label: u.role, color: "#334155", bg: "#e2e8f0" };
+                return `
+                <tr>
+                    <td><strong>${u.username}</strong></td>
+                    <td>${u.full_name}</td>
+                    <td><span class="role-badge" style="background:${meta.bg}; color:${meta.color};">${meta.label}</span></td>
+                    <td>${u.department || "-"}</td>
+                    <td>${u.active ? '<span style="color:#10b981;font-weight:700;">Active</span>' : '<span style="color:#ef4444;">Inactive</span>'}</td>
                     <td>
-                        <button class="action-btn btn-edit" onclick="openEditModal(${index})"><i data-lucide="edit"></i></button>
-                        ${user.username !== currentUser.username ? 
-                            `<button class="action-btn btn-delete" onclick="deleteUser(${index})"><i data-lucide="trash-2"></i></button>` : 
-                            '<span style="color: #94a3b8; font-size: 0.85rem; margin-left:8px;">Current</span>'
-                        }
+                        <button class="action-btn btn-edit" onclick='openEditModal(${JSON.stringify(u).replace(/'/g, "&#39;")})'><i data-lucide="edit"></i></button>
+                        ${u.username !== currentUser.username ? `<button class="action-btn btn-delete" onclick="deleteUser(${u.id})"><i data-lucide="trash-2"></i></button>` : ""}
                     </td>
-                `;
-                tbody.appendChild(tr);
-            });
-            lucide.createIcons();
-        }
-
-        function deleteUser(index) {
-            if (confirm('Are you sure you want to delete this user?')) {
-                const users = JSON.parse(localStorage.getItem('users'));
-                users.splice(index, 1);
-                localStorage.setItem('users', JSON.stringify(users));
-                loadUsers();
-            }
-        }
-
-        function openEditModal(index) {
-            const users = JSON.parse(localStorage.getItem('users'));
-            const user = users[index];
-            
-            document.getElementById('editIndex').value = index;
-            document.getElementById('editUsername').value = user.username;
-            document.getElementById('editPassword').value = user.password;
-            document.getElementById('editRole').value = user.role;
-            
-            document.getElementById('editUserModal').style.display = 'flex';
+                </tr>`;
+            }).join("");
+            lucide.createIcons({ root: tbody });
         }
 
         function openCreateModal() {
-            document.getElementById('createUserForm').reset();
-            document.getElementById('createUserModal').style.display = 'flex';
+            document.getElementById("modalTitle").textContent = "Create Factory User";
+            document.getElementById("editId").value = "";
+            document.getElementById("userForm").reset();
+            document.getElementById("userModal").style.display = "flex";
         }
 
-        document.getElementById('createUserForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const newUsername = document.getElementById('createUsername').value.trim();
-            const newPassword = document.getElementById('createPassword').value.trim();
-            const newRole = document.getElementById('createRole').value;
-            
-            const users = JSON.parse(localStorage.getItem('users')) || [];
-            
-            if (users.find(u => u.username.toLowerCase() === newUsername.toLowerCase())) {
-                alert('Username already exists! Please choose another.');
-                return;
-            }
+        function openEditModal(u) {
+            document.getElementById("modalTitle").textContent = "Edit User: " + u.username;
+            document.getElementById("editId").value = u.id;
+            document.getElementById("fUsername").value = u.username;
+            document.getElementById("fFullName").value = u.full_name;
+            document.getElementById("fPassword").value = u.password;
+            document.getElementById("fRole").value = u.role;
+            document.getElementById("userModal").style.display = "flex";
+        }
 
-            users.push({ username: newUsername, password: newPassword, role: newRole });
-            localStorage.setItem('users', JSON.stringify(users));
-            
-            document.getElementById('createUserModal').style.display = 'none';
-            alert('User created successfully!');
+        async function deleteUser(id) {
+            if (!confirm("Delete this user?")) return;
+            await Telalube.api(`/users/${id}`, { method: "DELETE" });
+            Telalube.showToast("Deleted", "User removed.");
             loadUsers();
-        });
+        }
 
-        document.getElementById('editUserForm').addEventListener('submit', function(e) {
+        document.getElementById("userForm").addEventListener("submit", async (e) => {
             e.preventDefault();
-            const index = document.getElementById('editIndex').value;
-            const newUsername = document.getElementById('editUsername').value;
-            const newPassword = document.getElementById('editPassword').value;
-            const newRole = document.getElementById('editRole').value;
-            
-            const users = JSON.parse(localStorage.getItem('users'));
-            
-            // Check if changing to an existing username (other than self)
-            if (users.find((u, i) => u.username === newUsername && i != index)) {
-                alert('Username already exists!');
-                return;
+            const id = document.getElementById("editId").value;
+            const payload = {
+                username: document.getElementById("fUsername").value.trim(),
+                full_name: document.getElementById("fFullName").value.trim(),
+                password: document.getElementById("fPassword").value,
+                role: document.getElementById("fRole").value,
+            };
+            try {
+                if (id) {
+                    await Telalube.api(`/users/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+                } else {
+                    await Telalube.api("/users", { method: "POST", body: JSON.stringify(payload) });
+                }
+                document.getElementById("userModal").style.display = "none";
+                Telalube.showToast("Saved", "User & role updated in PostgreSQL.");
+                loadUsers();
+            } catch (err) {
+                Telalube.showToast("Error", err.message, "x-circle", "#ef4444");
             }
-
-            users[index].username = newUsername;
-            users[index].password = newPassword;
-            users[index].role = newRole;
-
-            localStorage.setItem('users', JSON.stringify(users));
-            
-            // If the admin edited themselves, update current user too
-            if (users[index].username === currentUser.username || index == users.findIndex(u => u.username === currentUser.username)) {
-                localStorage.setItem('currentUser', JSON.stringify(users[index]));
-                document.getElementById('displayUsername').textContent = users[index].username;
-                document.getElementById('displayRole').textContent = users[index].role.toUpperCase();
-            }
-
-            document.getElementById('editUserModal').style.display = 'none';
-            alert('User details updated successfully!');
-            loadUsers();
         });
 
         loadUsers();
-        // Iframe Popup Detection
-        if (window.self !== window.top || window.location.search.includes('popup=1')) {
-            document.querySelector('.top-nav').style.display = 'none';
-            document.querySelector('.dashboard').style.padding = '24px';
-        }
-    </script>
-    <script>
-        // Sidebar Resizer
-        document.addEventListener('DOMContentLoaded', () => {
-            const sidebar = document.querySelector('.top-nav');
-            if (sidebar && !document.querySelector('.sidebar-resizer')) {
-                const resizer = document.createElement('div');
-                resizer.className = 'sidebar-resizer';
-                resizer.style.cssText = 'width: 5px; background: transparent; position: absolute; right: 0; top: 0; bottom: 0; cursor: ew-resize; z-index: 200;';
-                
-                resizer.addEventListener('mouseenter', () => resizer.style.background = 'rgba(59, 130, 246, 0.5)');
-                resizer.addEventListener('mouseleave', () => resizer.style.background = 'transparent');
-                
-                sidebar.appendChild(resizer);
-                
-                let isResizingSidebar = false;
-                resizer.addEventListener('mousedown', (e) => {
-                    isResizingSidebar = true;
-                    document.body.style.cursor = 'ew-resize';
-                    e.preventDefault();
-                });
-                
-                document.addEventListener('mousemove', (e) => {
-                    if (!isResizingSidebar) return;
-                    const newWidth = e.clientX - sidebar.getBoundingClientRect().left;
-                    if (newWidth > 80 && newWidth < 400) {
-                        sidebar.style.width = newWidth + 'px';
-                    }
-                });
-                
-                document.addEventListener('mouseup', () => {
-                    if (isResizingSidebar) {
-                        isResizingSidebar = false;
-                        document.body.style.cursor = '';
-                    }
-                });
-            }
-        });
     </script>
 </body>
 </html>
-
