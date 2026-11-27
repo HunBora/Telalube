@@ -162,17 +162,34 @@ async function deductFactoryComponent(client, {
 
 // ==================== HEALTH & INIT ====================
 let dbReady = false;
-const dbInitPromise = initDB()
-  .then(() => {
-    dbReady = true;
-  })
-  .catch((err) => {
-    console.error("DB Init Failed:", err);
-  });
+let dbInitPromise = null;
+
+function ensureDbReady() {
+  if (dbReady) return Promise.resolve();
+  if (!dbInitPromise) {
+    dbInitPromise = initDB()
+      .then(() => {
+        dbReady = true;
+      })
+      .catch((err) => {
+        dbInitPromise = null;
+        throw err;
+      });
+  }
+  return dbInitPromise;
+}
+
+if (require.main === module) {
+  ensureDbReady().catch((err) => console.error("DB Init Failed:", err.message));
+}
 
 app.use("/api", async (req, res, next) => {
-  if (!dbReady) await dbInitPromise;
-  next();
+  try {
+    await ensureDbReady();
+    next();
+  } catch (err) {
+    res.status(503).json({ error: err.message });
+  }
 });
 
 app.get("/api/health", async (req, res) => {

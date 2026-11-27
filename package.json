@@ -4,6 +4,7 @@
   "description": "Telalube Lubricants Factory ERP, Blending BOM, Station Delivery & QMS System",
   "main": "server.js",
   "scripts": {
+    "build": "node scripts/build-public.js",
     "start": "node server.js",
     "qms-check": "node qms-check.js"
   },

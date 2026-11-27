@@ -88,9 +88,27 @@ const ROLE_DEFINITIONS = [
   }
 ];
 
-async function initDB() {
+let schemaVerified = false;
+
+async function initDB(force = false) {
+  if (schemaVerified && !force) return;
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not configured in environment variables.");
+  }
   const client = await pool.connect();
   try {
+    if (!force) {
+      const check = await client.query(
+        "SELECT to_regclass('public.qms_audits') AS qms_tbl, to_regclass('public.users') AS users_tbl"
+      );
+      if (check.rows[0].qms_tbl && check.rows[0].users_tbl) {
+        const uCnt = await client.query("SELECT COUNT(*) FROM users");
+        if (parseInt(uCnt.rows[0].count, 10) > 0) {
+          schemaVerified = true;
+          return;
+        }
+      }
+    }
     await client.query("BEGIN");
 
     // 1. Legacy products table (keep compatibility)
@@ -500,6 +518,7 @@ async function initDB() {
 
     // Seed initial Telalube Factory data if empty
     await seedInitialData();
+    schemaVerified = true;
     console.log("Telalube Factory DB schema & seed ready.");
   } catch (err) {
     await client.query("ROLLBACK");
